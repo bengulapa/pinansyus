@@ -12,7 +12,7 @@ export function Donut({ slices, size = 112 }: { slices: Slice[]; size?: number }
   let offset = 0
   return (
     <svg className="donut" width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="14" />
+      <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="14" />
       {total > 0 &&
         slices.map((s, i) => {
           const len = (s.value / total) * circ

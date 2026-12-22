@@ -2,6 +2,10 @@ import { useEffect, useRef } from 'react'
 
 const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
 
+// Removing a sheet's history entry waits a tick: a sheet mounted right away (React StrictMode
+// remounts in development) reuses the entry instead of being closed by the delayed popstate.
+let pendingBack: number | undefined
+
 // Modal sheet: focus moves in and is trapped, Escape and Android Back close it, focus returns on close.
 export function Sheet({
   title, onClose, onCancel, footer, children,
@@ -20,9 +24,14 @@ export function Sheet({
     const previous = document.activeElement as HTMLElement | null
     const root = ref.current
     if (root && !root.contains(document.activeElement)) {
-      root.querySelector('.body')?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
+      const body = root.querySelector('.body')
+      ;(body?.querySelector<HTMLElement>('[data-autofocus]') ?? body?.querySelector<HTMLElement>(FOCUSABLE))?.focus()
     }
-    history.pushState({ sheet: true }, '')
+    if (pendingBack === undefined) history.pushState({ sheet: true }, '')
+    else {
+      clearTimeout(pendingBack)
+      pendingBack = undefined
+    }
     let poppedByUser = false
     const onPop = () => {
       poppedByUser = true
@@ -31,7 +40,12 @@ export function Sheet({
     window.addEventListener('popstate', onPop)
     return () => {
       window.removeEventListener('popstate', onPop)
-      if (!poppedByUser && history.state?.sheet) history.back()
+      if (!poppedByUser && history.state?.sheet) {
+        pendingBack = window.setTimeout(() => {
+          pendingBack = undefined
+          history.back()
+        })
+      }
       previous?.focus()
     }
   }, [])
