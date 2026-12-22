@@ -2,7 +2,7 @@ import { mostUsedCurrency, parseBackup, serializeBackup, type ImportReport } fro
 import type { Backup } from '../domain/schema'
 import type { PinansyusDB } from './db'
 
-export async function exportBackup(db: PinansyusDB): Promise<string> {
+async function snapshotJson(db: PinansyusDB): Promise<string> {
   const [currencies, categories, tags, accounts, transactions] = await Promise.all([
     db.currencies.toArray(),
     db.categories.toArray(),
@@ -11,7 +11,11 @@ export async function exportBackup(db: PinansyusDB): Promise<string> {
     db.transactions.toArray(),
   ])
   const backup: Backup = { version: 9, currencies, categories, tags, accounts, transactions }
-  const json = serializeBackup(backup)
+  return serializeBackup(backup)
+}
+
+export async function exportBackup(db: PinansyusDB): Promise<string> {
+  const json = await snapshotJson(db)
   await db.meta.put({ key: 'lastExportedAt', value: Date.now() })
   return json
 }
@@ -23,7 +27,7 @@ export async function importBackup(
 ): Promise<{ report: ImportReport; snapshot: string | null }> {
   const { backup, report } = parseBackup(json)
   const hadData = (await db.transactions.count()) + (await db.accounts.count()) > 0
-  const snapshot = hadData ? await exportBackup(db) : null
+  const snapshot = hadData ? await snapshotJson(db) : null
   await db.transaction(
     'rw',
     [db.currencies, db.categories, db.tags, db.accounts, db.transactions, db.meta],
@@ -40,6 +44,7 @@ export async function importBackup(
       await db.tags.bulkAdd(backup.tags)
       await db.accounts.bulkAdd(backup.accounts)
       await db.transactions.bulkAdd(backup.transactions)
+      await db.meta.delete('lastExportedAt')
       const used = mostUsedCurrency(backup)
       if (used) await db.meta.put({ key: 'defaultCurrency', value: used })
     },
