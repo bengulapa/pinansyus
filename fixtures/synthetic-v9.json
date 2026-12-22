@@ -1,0 +1,29 @@
+{
+  "version": 9,
+  "timestamp": 1700000000000,
+  "currencies": [
+    { "id": "cur-php-1", "model_state": 1, "sync_state": 3, "code": "PHP", "symbol": "₱", "symbol_position": 0, "decimal_separator": ".", "group_separator": ",", "decimal_count": 2 },
+    { "id": "cur-php-2", "model_state": 1, "sync_state": 3, "code": "PHP", "symbol": "PHP", "symbol_position": 0, "decimal_separator": ".", "group_separator": ",", "decimal_count": 2 },
+    { "id": "cur-jpy-1", "model_state": 1, "sync_state": 3, "code": "JPY", "symbol": "JP¥", "symbol_position": 0, "decimal_separator": ".", "group_separator": ",", "decimal_count": 0 },
+    { "id": "cur-jpy-2", "model_state": 1, "sync_state": 3, "code": "JPY", "symbol": "¥", "symbol_position": 0, "decimal_separator": ".", "group_separator": ",", "decimal_count": 0 }
+  ],
+  "categories": [
+    { "id": "cat-food", "model_state": 1, "sync_state": 3, "title": "Food", "color": 1, "transaction_type": 1, "sort_order": 0 },
+    { "id": "cat-pay", "model_state": 1, "sync_state": 3, "title": "Pay", "color": 2, "transaction_type": 2, "sort_order": 0 },
+    { "id": "cat-old", "model_state": 2, "sync_state": 3, "title": "Old", "color": 3, "transaction_type": 1, "sort_order": 1 }
+  ],
+  "tags": [
+    { "id": "tag-1", "model_state": 1, "sync_state": 3, "title": "unused" }
+  ],
+  "accounts": [
+    { "id": "acc-cash", "model_state": 1, "sync_state": 3, "currency_code": "PHP", "title": "Cash", "note": "", "balance": 0, "include_in_totals": true, "future_field": "kept" },
+    { "id": "acc-yen", "model_state": 1, "sync_state": 3, "currency_code": "JPY", "title": "Yen wallet", "note": "", "balance": 0, "include_in_totals": true }
+  ],
+  "transactions": [
+    { "id": "t1", "model_state": 1, "sync_state": 3, "account_from_id": null, "account_to_id": "acc-cash", "category_id": "cat-pay", "tag_ids": [], "date": 1700000000000, "amount": 100000, "exchange_rate": 1, "note": "salary", "transaction_state": 1, "transaction_type": 2, "include_in_reports": true },
+    { "id": "t2", "model_state": 1, "sync_state": 3, "account_from_id": "acc-cash", "account_to_id": null, "category_id": "cat-food", "tag_ids": [], "date": 1700000100000, "amount": 25050, "exchange_rate": 1, "note": "lunch", "transaction_state": 1, "transaction_type": 1, "include_in_reports": true },
+    { "id": "t3", "model_state": 1, "sync_state": 3, "account_from_id": "acc-cash", "account_to_id": "acc-yen", "category_id": null, "tag_ids": [], "date": 1700000200000, "amount": 10000, "exchange_rate": 1, "note": "", "transaction_state": 1, "transaction_type": 3, "include_in_reports": false },
+    { "id": "t4", "model_state": 1, "sync_state": 3, "account_from_id": "acc-cash", "account_to_id": null, "category_id": "cat-food", "tag_ids": [], "date": 1700000300000, "amount": 99999, "exchange_rate": 1, "note": "pending", "transaction_state": 2, "transaction_type": 1, "include_in_reports": true },
+    { "id": "t5", "model_state": 2, "sync_state": 3, "account_from_id": "acc-cash", "account_to_id": null, "category_id": "cat-food", "tag_ids": [], "date": 1700000400000, "amount": 77777, "exchange_rate": 1, "note": "deleted", "transaction_state": 1, "transaction_type": 1, "include_in_reports": true }
+  ]
+}
