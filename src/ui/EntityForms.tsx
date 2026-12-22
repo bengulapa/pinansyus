@@ -30,7 +30,7 @@ export function AccountForm({
   refs, initial, onClose, onDelete,
 }: { refs: Refs; initial: Account | null; onClose: () => void; onDelete: (a: Account) => void }) {
   const [title, setTitle] = useState(initial?.title ?? '')
-  const [code, setCode] = useState(initial?.currency_code ?? (refs.currencyByCode.has('PHP') ? 'PHP' : ''))
+  const [code, setCode] = useState(initial?.currency_code ?? (refs.defaultCurrency ?? ''))
   const [note, setNote] = useState(initial?.note ?? '')
   const [totals, setTotals] = useState(initial?.include_in_totals ?? true)
   const [error, setError] = useState<string | null>(null)

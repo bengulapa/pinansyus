@@ -145,7 +145,7 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
@@ -345,3 +345,8 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 .cathead { display: flex; justify-content: space-between; gap: 12px; }
 .cathead.sub { color: var(--muted); font-size: 0.92rem; }
 .cathead.sub span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titlebar { display: flex; justify-content: space-between; align-items: center; }
+.gear { min-width: var(--tap); min-height: var(--tap); border: none; background: transparent; font-size: 1.4rem; color: var(--muted); }
+.settingshead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.settingshead h2 { font-size: 1.1rem; }
+.rowbtn[aria-pressed="true"] { font-weight: 700; }

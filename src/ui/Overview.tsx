@@ -33,8 +33,8 @@ export function Overview({ refs, period, onPeriod, onOpenAccounts }: Props) {
   if (!rows || !all) return null
 
   const summaries = summarize(rows, refs.accountById)
-  const active = summaries.find((s) => s.currency === picked) ?? summaries[0]
-  const currency = active?.currency ?? refs.accounts[0]?.currency_code ?? ''
+  const active = summaries.find((s) => s.currency === picked) ?? summaries.find((s) => s.currency === refs.defaultCurrency) ?? summaries[0]
+  const currency = active?.currency ?? refs.defaultCurrency ?? refs.accounts[0]?.currency_code ?? ''
 
   const hero = (onClick?: () => void) => (
     <Hero refs={refs} active={active} currency={currency} summaries={summaries} onPick={setPicked} onClick={onClick} />

@@ -4,8 +4,9 @@ import { setEntityDeleted } from './db/entities'
 import { setDeleted } from './db/transactions'
 import type { Account, Category, Transaction } from './domain/schema'
 import { Accounts } from './ui/Accounts'
-import { Backup, ExportBanner } from './ui/Backup'
-import { AccountForm, CategoryForm, Categories } from './ui/EntityForms'
+import { ExportBanner } from './ui/Backup'
+import { AccountForm, CategoryForm } from './ui/EntityForms'
+import { Settings, type SettingsPage } from './ui/Settings'
 import { TransactionForm } from './ui/TransactionForm'
 import { Overview } from './ui/Overview'
 import type { Period } from './domain/period'
@@ -13,7 +14,7 @@ import { Transactions } from './ui/Transactions'
 import { useRefs } from './ui/refs'
 import './App.css'
 
-type Tab = 'overview' | 'transactions' | 'accounts' | 'categories' | 'backup'
+type Tab = 'overview' | 'transactions' | 'accounts'
 type EntityEdit = { kind: 'account'; item: Account | null } | { kind: 'category'; item: Category | null }
 interface Toast { text: string; undo: () => void }
 
@@ -22,6 +23,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('overview')
   const [period, setPeriod] = useState<Period>({ unit: 'month', anchor: Date.now() })
   const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
+  const [settings, setSettings] = useState<SettingsPage | null>(null)
   const [entity, setEntity] = useState<EntityEdit | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
 
@@ -43,28 +45,29 @@ export default function App() {
   return (
     <>
       <main inert={sheetOpen}>
-        <h1 className="app-title">Pinansyus</h1>
-        {(tab === 'overview' || tab === 'transactions') && <ExportBanner />}
-        {tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} onOpenAccounts={() => setTab('accounts')} />}
-        {tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} onEdit={setEditing} onSetup={() => setTab('accounts')} />}
-        {tab === 'accounts' && (
+        <div className="titlebar">
+          <h1 className="app-title">Pinansyus</h1>
+          <button className="gear" aria-label="Settings" onClick={() => setSettings('menu')}>⚙</button>
+        </div>
+        {settings && (
+          <Settings refs={refs} page={settings} onPage={setSettings} onClose={() => setSettings(null)} onEditCategory={(item) => setEntity({ kind: 'category', item })} />
+        )}
+        {!settings && (tab === 'overview' || tab === 'transactions') && <ExportBanner />}
+        {!settings && tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} onOpenAccounts={() => setTab('accounts')} />}
+        {!settings && tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} onEdit={setEditing} onSetup={() => setTab('accounts')} />}
+        {!settings && tab === 'accounts' && (
           <Accounts
             refs={refs}
             onEdit={(item) => setEntity({ kind: 'account', item })}
             onAdd={() => setEntity({ kind: 'account', item: null })}
           />
         )}
-        {tab === 'categories' && <Categories refs={refs} onEdit={(item) => setEntity({ kind: 'category', item })} />}
-        {tab === 'backup' && <Backup />}
 
-        {(tab === 'overview' || tab === 'transactions') && refs.accounts.length > 0 && (
+        {!settings && (tab === 'overview' || tab === 'transactions') && refs.accounts.length > 0 && (
           <button className="fab" aria-label="Add transaction" onClick={() => setEditing('new')}>+</button>
         )}
-        {tab === 'accounts' && refs.accounts.length > 0 && (
+        {!settings && tab === 'accounts' && refs.accounts.length > 0 && (
           <button className="fab" aria-label="Add account" onClick={() => setEntity({ kind: 'account', item: null })}>+</button>
-        )}
-        {tab === 'categories' && (
-          <button className="fab" aria-label="Add category" onClick={() => setEntity({ kind: 'category', item: null })}>+</button>
         )}
 
         {toast && (
@@ -75,8 +78,8 @@ export default function App() {
         )}
 
         <nav className="tabs" aria-label="Sections">
-          {(['overview', 'transactions', 'accounts', 'categories', 'backup'] as const).map((t) => (
-            <button key={t} className={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
+          {(['overview', 'transactions', 'accounts'] as const).map((t) => (
+            <button key={t} className={!settings && tab === t ? 'on' : ''} aria-current={!settings && tab === t ? 'page' : undefined} onClick={() => { setSettings(null); setTab(t) }}>
               {t[0].toUpperCase() + t.slice(1)}
             </button>
           ))}

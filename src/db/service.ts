@@ -1,4 +1,4 @@
-import { parseBackup, serializeBackup, type ImportReport } from '../domain/backup'
+import { mostUsedCurrency, parseBackup, serializeBackup, type ImportReport } from '../domain/backup'
 import type { Backup } from '../domain/schema'
 import type { PinansyusDB } from './db'
 
@@ -26,7 +26,7 @@ export async function importBackup(
   const snapshot = hadData ? await exportBackup(db) : null
   await db.transaction(
     'rw',
-    [db.currencies, db.categories, db.tags, db.accounts, db.transactions],
+    [db.currencies, db.categories, db.tags, db.accounts, db.transactions, db.meta],
     async () => {
       await Promise.all([
         db.currencies.clear(),
@@ -40,6 +40,8 @@ export async function importBackup(
       await db.tags.bulkAdd(backup.tags)
       await db.accounts.bulkAdd(backup.accounts)
       await db.transactions.bulkAdd(backup.transactions)
+      const used = mostUsedCurrency(backup)
+      if (used) await db.meta.put({ key: 'defaultCurrency', value: used })
     },
   )
   return { report, snapshot }
