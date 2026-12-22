@@ -143,7 +143,7 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
   right: 0;
   bottom: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
@@ -157,7 +157,7 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
   border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
 }
 
 .tabs button.on {
@@ -305,3 +305,22 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
   .sheet { animation: rise 180ms cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 }
+
+.periodbar { display: grid; gap: 10px; margin: 4px 0 14px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { min-height: var(--tap); border: none; border-radius: 0; background: var(--surface); }
+.seg button.on { background: var(--brand); color: var(--brand-ink); }
+.pnav { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; gap: 6px; }
+.pnav button { min-height: var(--tap); font-size: 1.5rem; }
+.pnav .plabel { font-size: 1rem; }
+.pnav .plabel { font-weight: 600; background: transparent; border-color: transparent; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.card h2 { margin: 0 0 8px; font-size: 1rem; color: var(--muted); }
+.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
+.totals dt { font-size: 0.85rem; color: var(--muted); }
+.totals dd { margin: 2px 0 0; font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.barhead { display: flex; justify-content: space-between; gap: 8px; font-size: 0.95rem; }
+.barhead .dot { display: inline-block; margin-right: 8px; }
+.bar { display: block; height: 8px; border-radius: 4px; background: var(--brand-soft); margin-top: 4px; overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 4px; }

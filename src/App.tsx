@@ -7,17 +7,20 @@ import { Accounts } from './ui/Accounts'
 import { Backup, ExportBanner } from './ui/Backup'
 import { AccountForm, CategoryForm, Categories } from './ui/EntityForms'
 import { TransactionForm } from './ui/TransactionForm'
+import { Overview } from './ui/Overview'
+import type { Period } from './domain/period'
 import { Transactions } from './ui/Transactions'
 import { useRefs } from './ui/refs'
 import './App.css'
 
-type Tab = 'transactions' | 'accounts' | 'categories' | 'backup'
+type Tab = 'overview' | 'transactions' | 'accounts' | 'categories' | 'backup'
 type EntityEdit = { kind: 'account'; item: Account | null } | { kind: 'category'; item: Category | null }
 interface Toast { text: string; undo: () => void }
 
 export default function App() {
   const refs = useRefs()
-  const [tab, setTab] = useState<Tab>('transactions')
+  const [tab, setTab] = useState<Tab>('overview')
+  const [period, setPeriod] = useState<Period>({ unit: 'month', anchor: Date.now() })
   const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
   const [entity, setEntity] = useState<EntityEdit | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -41,8 +44,9 @@ export default function App() {
     <>
       <main inert={sheetOpen}>
         <h1 className="app-title">Pinansyus</h1>
-        {tab === 'transactions' && <ExportBanner />}
-        {tab === 'transactions' && <Transactions refs={refs} onEdit={setEditing} onSetup={() => setTab('accounts')} />}
+        {(tab === 'overview' || tab === 'transactions') && <ExportBanner />}
+        {tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} />}
+        {tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} onEdit={setEditing} onSetup={() => setTab('accounts')} />}
         {tab === 'accounts' && (
           <Accounts
             refs={refs}
@@ -53,7 +57,7 @@ export default function App() {
         {tab === 'categories' && <Categories refs={refs} onEdit={(item) => setEntity({ kind: 'category', item })} />}
         {tab === 'backup' && <Backup />}
 
-        {tab === 'transactions' && refs.accounts.length > 0 && (
+        {(tab === 'overview' || tab === 'transactions') && refs.accounts.length > 0 && (
           <button className="fab" aria-label="Add transaction" onClick={() => setEditing('new')}>+</button>
         )}
         {tab === 'accounts' && refs.accounts.length > 0 && (
@@ -71,7 +75,7 @@ export default function App() {
         )}
 
         <nav className="tabs" aria-label="Sections">
-          {(['transactions', 'accounts', 'categories', 'backup'] as const).map((t) => (
+          {(['overview', 'transactions', 'accounts', 'categories', 'backup'] as const).map((t) => (
             <button key={t} className={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
               {t[0].toUpperCase() + t.slice(1)}
             </button>

@@ -1,6 +1,8 @@
 import { Fragment, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
+import { periodRange, type Period } from '../domain/period'
+import { PeriodBar } from './PeriodBar'
 import { ModelState, TransactionState, TransactionType, type Transaction } from '../domain/schema'
 import type { Refs } from './refs'
 import { TransferIcon } from './TransferIcon'
@@ -11,15 +13,17 @@ function dayLabel(ms: number) {
   return new Date(ms).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-export function Transactions({ refs, onEdit, onSetup }: { refs: Refs; onEdit: (t: Transaction) => void; onSetup: () => void }) {
+export function Transactions({ refs, period, onPeriod, onEdit, onSetup }: { refs: Refs; period: Period; onPeriod: (p: Period) => void; onEdit: (t: Transaction) => void; onSetup: () => void }) {
   const [limit, setLimit] = useState(PAGE)
-  const total = useLiveQuery(() => db.transactions.filter((t) => t.model_state === ModelState.Active).count(), [])
-  const rows = useLiveQuery(
-    async () => (await db.transactions.orderBy('date').reverse().filter((t) => t.model_state === ModelState.Active).limit(limit).toArray()),
-    [limit],
-  )
+  const [start, end] = periodRange(period)
+  const inRange = () => db.transactions.where('date').between(Number.isFinite(start) ? start : -8.64e15, Number.isFinite(end) ? end : 8.64e15, true, false).and((t) => t.model_state === ModelState.Active)
+  const total = useLiveQuery(() => inRange().count(), [start, end])
+  const rows = useLiveQuery(() => inRange().reverse().limit(limit).toArray(), [start, end, limit])
+  const everything = useLiveQuery(() => db.transactions.count(), [])
 
   if (!rows) return null
+  const bar = <PeriodBar period={period} onChange={(p) => { setLimit(PAGE); onPeriod(p) }} />
+  if (rows.length === 0 && (everything ?? 0) > 0) return <>{bar}<p className="empty">No transactions in this period.</p></>
   if (rows.length === 0) {
     return refs.accounts.length === 0 ? (
       <div className="empty">
@@ -37,6 +41,7 @@ export function Transactions({ refs, onEdit, onSetup }: { refs: Refs; onEdit: (t
   let lastDay = ''
   return (
     <>
+      {bar}
       <ul className="list tx">
         {rows.map((t) => {
           const day = dayLabel(t.date)
