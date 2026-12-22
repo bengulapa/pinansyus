@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { Sheet } from './Sheet'
@@ -70,6 +70,8 @@ export function TransactionForm({
   const [inReports, setInReports] = useState(initial?.include_in_reports ?? true)
   const [rateText, setRateText] = useState(initial && initial.exchange_rate !== 1 ? String(initial.exchange_rate) : '')
   const [error, setError] = useState<string | null>(null)
+  const saving = useRef(false)
+  const amountRef = useRef<HTMLButtonElement>(null)
 
   const isTransfer = type === TransactionType.Transfer
   const list = all ?? []
@@ -107,6 +109,9 @@ export function TransactionForm({
   const suggestions = suggestNotes(list.filter((t) => t.transaction_type === type), note).filter((n) => n !== note)
 
   async function save() {
+    if (saving.current) return
+    saving.current = true
+    setError(null)
     try {
       if (needsRate && !(rate > 0)) throw new Error('Enter a valid exchange rate.')
       await saveTransaction(db, {
@@ -124,6 +129,7 @@ export function TransactionForm({
       })
       onClose()
     } catch (e) {
+      saving.current = false
       setError(e instanceof Error ? e.message : String(e))
     }
   }
@@ -131,11 +137,13 @@ export function TransactionForm({
   const amountOk = (amount ?? 0) > 0
   const accountsOk = isTransfer ? !!from && !!to && from !== to : !!primaryId
   const rateOk = !needsRate || rate > 0
-  const valid = amountOk && accountsOk && rateOk
+  const dateOk = date !== ''
+  const valid = amountOk && accountsOk && rateOk && dateOk
   const hint = !amountOk
     ? amountText && amount === null ? 'Finish the calculation.' : 'Enter an amount.'
     : !accountsOk ? (isTransfer && from && from === to ? 'Pick two different accounts.' : 'Pick an account.')
-    : !rateOk ? 'Enter an exchange rate.' : null
+    : !rateOk ? 'Enter an exchange rate.'
+    : !dateOk ? 'Enter a date.' : null
 
   const code = primaryAcc?.currency_code
   const moreOpen = !!initial && (pending || !inReports)
@@ -154,12 +162,12 @@ export function TransactionForm({
               const v = evaluate(amountText)
               if (v !== null) setAmountText(String(v))
               setCalcOpen(false)
+              amountRef.current?.focus()
             }}
           />
         ) : (
           <>
-            {error && <p className="error" role="alert">{error}</p>}
-            {!error && hint && <p className="muted">{hint}</p>}
+            {hint ? <p className="muted">{hint}</p> : error && <p className="error" role="alert">{error}</p>}
             <button className="primary" disabled={!valid} onClick={() => void save()}>Save</button>
           </>
         )
@@ -173,7 +181,7 @@ export function TransactionForm({
         ))}
       </div>
 
-      <button className="amount" onClick={() => setCalcOpen(true)} aria-label={`Amount ${amountText || 'empty'}. Edit with calculator`}>
+      <button ref={amountRef} data-autofocus={initial ? undefined : true} className="amount" onClick={() => setCalcOpen(true)} aria-label={`Amount ${amountText || 'empty'}. Edit with calculator`}>
         <span className={amountText ? '' : 'placeholder'}>{amountText || '0.00'}</span>
         {amountText && hasOperator(amountText) && amount !== null && <small>= {fmtAmount(refs, amount, code)}</small>}
       </button>

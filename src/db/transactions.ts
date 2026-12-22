@@ -22,6 +22,7 @@ export interface TransactionInput {
 
 export function validateInput(i: TransactionInput): string | null {
   if (!Number.isInteger(i.amount) || i.amount <= 0) return 'Enter an amount greater than zero.'
+  if (!Number.isFinite(i.date)) return 'Enter a date.'
   if (i.type === TransactionType.Expense && !i.accountFromId) return 'Choose an account.'
   if (i.type === TransactionType.Income && !i.accountToId) return 'Choose an account.'
   if (i.type === TransactionType.Transfer) {

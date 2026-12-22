@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { ModelState, type Account, type Category, type Currency } from '../domain/schema'
 import { formatAmount } from '../domain/money'
+import { computeBalances } from '../domain/balances'
 
 export interface Refs {
   accounts: Account[]
@@ -12,6 +13,9 @@ export interface Refs {
   defaultCurrency: string | undefined
   money: (amount: number, currencyCode: string) => string
 }
+
+// Summed once per database change, not on every render.
+export const useBalances = () => useLiveQuery(async () => computeBalances(await db.transactions.toArray()), [])
 
 export function useRefs(): Refs | undefined {
   const accounts = useLiveQuery(() => db.accounts.toArray(), [])

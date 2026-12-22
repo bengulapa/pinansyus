@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { evaluate, press } from './calc'
+import { evaluate, keypadKey, press } from './calc'
 
 describe('calculator', () => {
   it('respects operator precedence', () => {
@@ -12,6 +12,12 @@ describe('calculator', () => {
     expect(evaluate('5+')).toBeNull()
     expect(evaluate('5÷0')).toBeNull()
     expect(evaluate('')).toBeNull()
+  })
+
+  it('maps physical keys to keypad keys', () => {
+    expect(['7', '*', '/', '-', ',', 'Backspace'].map(keypadKey)).toEqual(['7', '×', '÷', '−', '.', '⌫'])
+    expect(keypadKey('Tab')).toBeNull()
+    expect(keypadKey('a')).toBeNull()
   })
 
   it('handles keypad presses', () => {

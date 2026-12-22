@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { saveAccount, saveCategory } from '../db/entities'
 import { ModelState, TransactionType, type Account, type Category } from '../domain/schema'
 import type { Refs } from './refs'
 import { Sheet } from './Sheet'
-import { CATEGORY_COLORS, colorToCss } from '../domain/colors'
+import { CATEGORY_COLORS, colorName, colorToCss } from '../domain/colors'
 
 function Footer({ error, valid, onSave }: { error: string | null; valid: boolean; onSave: () => void }) {
   return (
@@ -34,12 +34,16 @@ export function AccountForm({
   const [totals, setTotals] = useState(initial?.include_in_totals ?? true)
   const [error, setError] = useState<string | null>(null)
   const codes = [...refs.currencyByCode.keys()].sort()
+  const saving = useRef(false)
 
   async function save() {
+    if (saving.current) return
+    saving.current = true
     try {
       await saveAccount(db, { id: initial?.id, title, currencyCode: code, note, includeInTotals: totals })
       onClose()
     } catch (e) {
+      saving.current = false
       setError(e instanceof Error ? e.message : String(e))
     }
   }
@@ -78,12 +82,16 @@ export function CategoryForm({
   const [type, setType] = useState(initial?.transaction_type ?? defaultType)
   const [color, setColor] = useState(initial?.color || CATEGORY_COLORS[Math.floor(Math.random() * CATEGORY_COLORS.length)])
   const [error, setError] = useState<string | null>(null)
+  const saving = useRef(false)
 
   async function save() {
+    if (saving.current) return
+    saving.current = true
     try {
       await saveCategory(db, { id: initial?.id, title, type, color })
       onClose()
     } catch (e) {
+      saving.current = false
       setError(e instanceof Error ? e.message : String(e))
     }
   }
@@ -96,9 +104,9 @@ export function CategoryForm({
       footer={<Footer error={error} valid={!!title.trim()} onSave={() => void save()} />}
     >
       {!initial && (
-        <div className="seg">
-          <button className={type === TransactionType.Expense ? 'on' : ''} onClick={() => setType(TransactionType.Expense)}>Expense</button>
-          <button className={type === TransactionType.Income ? 'on' : ''} onClick={() => setType(TransactionType.Income)}>Income</button>
+        <div className="seg" role="group" aria-label="Type">
+          <button aria-pressed={type === TransactionType.Expense} className={type === TransactionType.Expense ? 'on' : ''} onClick={() => setType(TransactionType.Expense)}>Expense</button>
+          <button aria-pressed={type === TransactionType.Income} className={type === TransactionType.Income ? 'on' : ''} onClick={() => setType(TransactionType.Income)}>Income</button>
         </div>
       )}
       <label>Name<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
@@ -110,7 +118,7 @@ export function CategoryForm({
             type="button"
             className={c === color ? 'swatch on' : 'swatch'}
             style={{ background: colorToCss(c) }}
-            aria-label={colorToCss(c)}
+            aria-label={colorName(c)}
             aria-pressed={c === color}
             onClick={() => setColor(c)}
           />

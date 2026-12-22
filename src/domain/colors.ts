@@ -4,6 +4,14 @@ export const CATEGORY_COLORS = [
   -6543440, -43230, -16537100, -14312668, -16121, -7617718,
 ]
 
+// Same order as CATEGORY_COLORS.
+const COLOR_NAMES = [
+  'Olive green', 'Blue', 'Brick red', 'Orange', 'Slate violet', 'Indigo',
+  'Purple', 'Deep orange', 'Sky blue', 'Green', 'Amber', 'Light green',
+]
+
+export const colorName = (argb: number) => COLOR_NAMES[CATEGORY_COLORS.indexOf(argb)] ?? 'Custom color'
+
 const NEUTRAL = '#8a948d'
 
 export function colorToCss(argb: number): string {

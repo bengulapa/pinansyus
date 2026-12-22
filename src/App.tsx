@@ -14,6 +14,7 @@ import { Overview } from './ui/Overview'
 import type { Period } from './domain/period'
 import { Transactions } from './ui/Transactions'
 import { useRefs } from './ui/refs'
+import { PlusIcon, SettingsIcon } from './ui/Icons'
 import './App.css'
 
 type Tab = 'overview' | 'transactions' | 'accounts'
@@ -35,11 +36,14 @@ export default function App() {
     return () => window.removeEventListener('pinansyus:toast', on)
   }, [])
 
+  // The toast waits while it is hovered or focused, so Undo is never pulled away mid-reach.
+  const [toastHeld, setToastHeld] = useState(false)
+  useEffect(() => setToastHeld(false), [toast])
   useEffect(() => {
-    if (!toast) return
+    if (!toast || toastHeld) return
     const timer = setTimeout(() => setToast(null), 8000)
     return () => clearTimeout(timer)
-  }, [toast])
+  }, [toast, toastHeld])
 
   if (!refs) return null
 
@@ -56,35 +60,38 @@ export default function App() {
       <main inert={sheetOpen}>
         <div className="titlebar">
           <h1 className="app-title">Pinansyus</h1>
-          <button className="gear" aria-label="Settings" onClick={() => setSettings('menu')}>⚙</button>
+          <button className="gear" aria-label="Settings" onClick={() => setSettings('menu')}><SettingsIcon /></button>
         </div>
         {settings && (
           <Settings refs={refs} page={settings} onPage={setSettings} onClose={() => setSettings(null)} onEditCategory={(item) => setEntity({ kind: 'category', item })} />
         )}
         {!settings && (tab === 'overview' || tab === 'transactions') && <ExportBanner />}
         {!settings && tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} onOpenAccounts={() => setTab('accounts')} />}
-        {!settings && tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} onEdit={setEditing} onSetup={() => setTab('accounts')} />}
+        {!settings && tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} onEdit={setEditing} onSetup={() => setTab('accounts')} onImport={() => setSettings('backup')} />}
         {!settings && tab === 'accounts' && (
           <Accounts
             refs={refs}
             onEdit={(item) => setEntity({ kind: 'account', item })}
             onAdd={() => setEntity({ kind: 'account', item: null })}
+            onImport={() => setSettings('backup')}
           />
         )}
 
         {!settings && (tab === 'overview' || tab === 'transactions') && refs.accounts.length > 0 && (
-          <button className="fab" aria-label="Add transaction" onClick={() => setEditing('new')}>+</button>
+          <button className="fab" aria-label="Add transaction" onClick={() => setEditing('new')}><PlusIcon /></button>
         )}
         {!settings && tab === 'accounts' && refs.accounts.length > 0 && (
-          <button className="fab" aria-label="Add account" onClick={() => setEntity({ kind: 'account', item: null })}>+</button>
+          <button className="fab" aria-label="Add account" onClick={() => setEntity({ kind: 'account', item: null })}><PlusIcon /></button>
         )}
 
-        {toast && (
-          <div className="toast" role="status">
-            {toast.text}
-            {toast.undo && <button onClick={() => { toast.undo?.(); setToast(null) }}>Undo</button>}
-          </div>
-        )}
+        <div role="status">
+          {toast && (
+            <div className="toast" onPointerEnter={() => setToastHeld(true)} onPointerLeave={() => setToastHeld(false)} onFocus={() => setToastHeld(true)} onBlur={() => setToastHeld(false)}>
+              {toast.text}
+              {toast.undo && <button onClick={() => { toast.undo?.(); setToast(null) }}>Undo</button>}
+            </div>
+          )}
+        </div>
 
         <nav className="tabs" aria-label="Sections">
           {(['overview', 'transactions', 'accounts'] as const).map((t) => (

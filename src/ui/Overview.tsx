@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { useBackLayer } from './useBackLayer'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { computeBalances } from '../domain/balances'
 import { colorToCss } from '../domain/colors'
 import { periodRange, periodLabel, type Period } from '../domain/period'
 import { expenseTrend, summarize, type CurrencySummary } from '../domain/summary'
 import { Donut, TrendChart } from './Charts'
 import { PeriodBar } from './PeriodBar'
-import type { Refs } from './refs'
+import { ChevronIcon } from './Icons'
+import { useBalances, type Refs } from './refs'
 
 const ACCOUNT_PREVIEW = 8
 const NOTES_PER_CATEGORY = 3
@@ -32,8 +32,8 @@ export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Pro
     () => db.transactions.where('date').between(Number.isFinite(start) ? start : MIN, Number.isFinite(end) ? end : MAX, true, false).toArray(),
     [start, end],
   )
-  const all = useLiveQuery(() => db.transactions.toArray(), [])
-  if (!rows || !all) return null
+  const balances = useBalances()
+  if (!rows || !balances) return null
 
   const summaries = summarize(rows, refs.accountById)
   const active = summaries.find((s) => s.currency === picked) ?? summaries.find((s) => s.currency === refs.defaultCurrency) ?? summaries[0]
@@ -47,7 +47,7 @@ export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Pro
     const cats = active ? [...active.expenseByCategory.entries()].sort((a, b) => b[1] - a[1]) : []
     return (
       <>
-        <button className="back" onClick={() => setView('home')}>‹ Overview</button>
+        <button className="back" onClick={() => setView('home')}><ChevronIcon direction="left" size={18} /> Overview</button>
         <PeriodBar period={period} onChange={onPeriod} hideUnits />
         {hero()}
         {cats.length === 0 && <p className="empty">No expenses in this period.</p>}
@@ -80,7 +80,6 @@ export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Pro
     )
   }
 
-  const balances = computeBalances(all)
   const accounts = [...refs.accounts].sort((a, b) => a.title.localeCompare(b.title))
   const shown = accounts.slice(0, ACCOUNT_PREVIEW)
   const totals = new Map<string, number>()
@@ -93,8 +92,10 @@ export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Pro
       <PeriodBar period={period} onChange={onPeriod} hideUnits />
       {hero(() => setView('report'))}
       {accounts.length > 0 && (
-        <button className="card cardbtn" onClick={onOpenAccounts} aria-label={`Accounts, ${accounts.length}. Open accounts`}>
-          <h2>Accounts</h2>
+        <section className="card linkcard">
+          <h2>
+            <button className="cardlink" onClick={onOpenAccounts}>Accounts <ChevronIcon direction="right" size={18} /></button>
+          </h2>
           <ul className="plain">
             {shown.map((a) => {
               const b = balances.get(a.id) ?? 0
@@ -106,20 +107,20 @@ export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Pro
               )
             })}
           </ul>
-          {accounts.length > shown.length && <p className="more">+ {accounts.length - shown.length} more accounts</p>}
+          {accounts.length > shown.length && <p className="more">+ {accounts.length - shown.length} more {accounts.length - shown.length === 1 ? 'account' : 'accounts'}</p>}
           {[...totals].sort(([x], [y]) => x.localeCompare(y)).map(([code, sum]) => (
             <p className="balance" key={code}>
               <span>{code} total</span>
               <span className={sum < 0 ? 'neg' : ''}>{refs.money(sum, code)}</span>
             </p>
           ))}
-        </button>
+        </section>
       )}
       {trend.length > 1 && (
-        <button className="card cardbtn" onClick={onOpenAccounts}>
-          <h2>Trends</h2>
+        <section className="card">
+          <h2>Spending trend</h2>
           <TrendChart points={trend} label={`Spending in ${currency}, ${periodLabel(period)}`} />
-        </button>
+        </section>
       )}
     </>
   )

@@ -13,7 +13,7 @@ function dayLabel(ms: number) {
   return new Date(ms).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-export function Transactions({ refs, period, onPeriod, onEdit, onSetup }: { refs: Refs; period: Period; onPeriod: (p: Period) => void; onEdit: (t: Transaction) => void; onSetup: () => void }) {
+export function Transactions({ refs, period, onPeriod, onEdit, onSetup, onImport }: { refs: Refs; period: Period; onPeriod: (p: Period) => void; onEdit: (t: Transaction) => void; onSetup: () => void; onImport: () => void }) {
   const [limit, setLimit] = useState(PAGE)
   const [start, end] = periodRange(period)
   const inRange = () => db.transactions.where('date').between(Number.isFinite(start) ? start : -8.64e15, Number.isFinite(end) ? end : 8.64e15, true, false).and((t) => t.model_state === ModelState.Active)
@@ -30,11 +30,16 @@ export function Transactions({ refs, period, onPeriod, onEdit, onSetup }: { refs
         <p>Add an account first, then you can record transactions.</p>
         <div className="row center">
           <button className="primary" onClick={onSetup}>Add an account</button>
+          <button onClick={onImport}>Import a backup</button>
         </div>
-        <p>Or restore a backup from the Backup tab.</p>
       </div>
     ) : (
-      <p className="empty">No transactions yet. Tap + to add one.</p>
+      <div className="empty">
+        <p>No transactions yet. Tap + to add one.</p>
+        <div className="row center">
+          <button onClick={onImport}>Import a backup</button>
+        </div>
+      </div>
     )
   }
 
