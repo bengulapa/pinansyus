@@ -83,7 +83,7 @@ export function TransactionForm({
   const recentFrom = recentIds(list, (t) => t.account_from_id)
   const recentTo = recentIds(list, (t) => t.account_to_id)
   const recentCat = recentIds(list.filter((t) => t.transaction_type === type), (t) => t.category_id)
-  const suggestions = suggestNotes(list, note).filter((n) => n !== note)
+  const suggestions = suggestNotes(list.filter((t) => t.transaction_type === type), note).filter((n) => n !== note)
 
   async function save() {
     try {
@@ -111,12 +111,11 @@ export function TransactionForm({
   const preview = primaryAcc ? parseAmount(amountText) : null
 
   return (
-    <div className="sheet">
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={initial ? 'Edit transaction' : 'New transaction'}>
       <header className="bar">
-        <button onClick={onClose}>Cancel</button>
         <strong>{initial ? 'Edit transaction' : 'New transaction'}</strong>
-        <button className="primary" onClick={() => void save()}>Save</button>
       </header>
+      <div className="body">
 
       <div className="seg">
         {TYPES.map((t) => (
@@ -170,12 +169,17 @@ export function TransactionForm({
       <label className="check"><input type="checkbox" checked={pending} onChange={(e) => setPending(e.target.checked)} /> Pending</label>
       <label className="check"><input type="checkbox" checked={inReports} onChange={(e) => setInReports(e.target.checked)} /> Include in reports</label>
 
-      {error && <p className="error">{error}</p>}
-      {initial && (
-        <button className="danger" onClick={() => { void setDeleted(db, initial.id, true); onDeleted(initial.id); onClose() }}>
-          Delete
-        </button>
-      )}
+      </div>
+      <footer className="foot">
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="primary" onClick={() => void save()}>Save</button>
+        <button onClick={onClose}>Cancel</button>
+        {initial && (
+          <button className="danger" onClick={() => { void setDeleted(db, initial.id, true); onDeleted(initial.id); onClose() }}>
+            Delete
+          </button>
+        )}
+      </footer>
     </div>
   )
 }

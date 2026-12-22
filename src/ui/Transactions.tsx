@@ -19,7 +19,7 @@ export function Transactions({ refs, onEdit }: { refs: Refs; onEdit: (t: Transac
   )
 
   if (!rows) return null
-  if (rows.length === 0) return <p>No transactions yet. Tap + to add one.</p>
+  if (rows.length === 0) return <p className="empty">No transactions yet. Tap + to add one, or import a backup in the Backup tab.</p>
 
   let lastDay = ''
   return (
@@ -35,19 +35,31 @@ export function Transactions({ refs, onEdit }: { refs: Refs; onEdit: (t: Transac
           const isTransfer = t.transaction_type === TransactionType.Transfer
           const sign = t.transaction_type === TransactionType.Expense ? -1 : t.transaction_type === TransactionType.Income ? 1 : 0
           const code = (t.transaction_type === TransactionType.Income ? to : from ?? to)?.currency_code ?? ''
+          const pending = t.transaction_state === TransactionState.Pending
+          const converted =
+            isTransfer && from && to && from.currency_code !== to.currency_code
+              ? refs.money(Math.round(t.amount * t.exchange_rate), to.currency_code)
+              : null
           return (
             <li key={t.id} className="item" onClick={() => onEdit(t)}>
               {header}
-              <div className="line">
-                <div>
-                  <div>{t.note || cat?.title || (isTransfer ? 'Transfer' : 'Uncategorized')}</div>
-                  <small>
+              <div className={`line${pending ? ' pending-row' : ''}`}>
+                <div className="main">
+                  <div className="title">{t.note || cat?.title || (isTransfer ? 'Transfer' : 'Uncategorized')}</div>
+                  <div className="meta">
                     {isTransfer ? `${from?.title ?? '?'} → ${to?.title ?? '?'}` : `${cat?.title ?? 'Uncategorized'} · ${(from ?? to)?.title ?? ''}`}
-                    {t.transaction_state === TransactionState.Pending && ' · pending'}
-                    {!t.include_in_reports && ' · hidden from reports'}
-                  </small>
+                  </div>
+                  {(pending || !t.include_in_reports) && (
+                    <div className="badges">
+                      {pending && <span className="badge">Pending</span>}
+                      {!t.include_in_reports && <span className="badge hidden">Not in reports</span>}
+                    </div>
+                  )}
                 </div>
-                <span className={sign < 0 ? 'neg' : sign > 0 ? 'pos' : ''}>{refs.money(t.amount * (sign || 1), code)}</span>
+                <span className={`amt ${sign < 0 ? 'neg' : sign > 0 ? 'pos' : ''}`}>
+                  {refs.money(t.amount * (sign || 1), code)}
+                  {converted && <small>→ {converted}</small>}
+                </span>
               </div>
             </li>
           )

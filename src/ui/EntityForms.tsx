@@ -15,15 +15,17 @@ function Sheet({
   children: React.ReactNode
 }) {
   return (
-    <div className="sheet">
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
       <header className="bar">
-        <button onClick={onClose}>Cancel</button>
         <strong>{title}</strong>
-        <button className="primary" onClick={onSave}>Save</button>
       </header>
-      {children}
-      {error && <p className="error">{error}</p>}
-      {onDelete && <button className="danger" onClick={onDelete}>Delete</button>}
+      <div className="body">{children}</div>
+      <footer className="foot">
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="primary" onClick={onSave}>Save</button>
+        <button onClick={onClose}>Cancel</button>
+        {onDelete && <button className="danger" onClick={onDelete}>Delete</button>}
+      </footer>
     </div>
   )
 }
