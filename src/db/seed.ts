@@ -32,9 +32,19 @@ export async function mergeSeedDefaults(
   })
 }
 
+// Fresh installs only: gives a new user the stock accounts so they don't start from a blank screen.
+async function seedStarterAccounts(db: PinansyusDB, seedJson: string): Promise<void> {
+  if ((await db.accounts.count()) > 0 || (await db.transactions.count()) > 0) return
+  const accounts = parseBackup(seedJson).backup.accounts.filter((a) => a.model_state === 1)
+  await db.accounts.bulkAdd(accounts)
+  const code = accounts[0]?.currency_code
+  if (code && !(await db.meta.get('defaultCurrency'))) await db.meta.put({ key: 'defaultCurrency', value: code })
+}
+
 // Runs once per install so existing data picks up the defaults too.
 export async function seedOnFirstRun(db: PinansyusDB, seedJson: string): Promise<void> {
   if (await db.meta.get('seedMerged')) return
   await mergeSeedDefaults(db, seedJson)
+  await seedStarterAccounts(db, seedJson)
   await db.meta.put({ key: 'seedMerged', value: true })
 }
