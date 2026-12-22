@@ -1,0 +1,78 @@
+import type { PinansyusDB } from './db'
+import { ModelState, TransactionType, type Account, type Category } from '../domain/schema'
+
+export interface AccountInput {
+  id?: string
+  title: string
+  currencyCode: string
+  note: string
+  includeInTotals: boolean
+}
+
+export async function saveAccount(db: PinansyusDB, i: AccountInput): Promise<Account> {
+  const title = i.title.trim()
+  if (!title) throw new Error('Enter a name.')
+  const existing = i.id ? await db.accounts.get(i.id) : undefined
+  if (i.id && !existing) throw new Error('Account not found.')
+  if (!existing && !(await db.currencies.where('code').equals(i.currencyCode).first())) {
+    throw new Error('Pick a currency.')
+  }
+  const account: Account = {
+    ...existing,
+    id: existing?.id ?? crypto.randomUUID(),
+    model_state: ModelState.Active,
+    sync_state: 1,
+    // Currency is fixed once created: changing it would silently re-denominate history.
+    currency_code: existing?.currency_code ?? i.currencyCode,
+    title,
+    note: i.note.trim(),
+    balance: existing?.balance ?? 0,
+    include_in_totals: i.includeInTotals,
+  }
+  await db.accounts.put(account)
+  return account
+}
+
+export interface CategoryInput {
+  id?: string
+  title: string
+  type: number
+  color: number
+}
+
+export async function saveCategory(db: PinansyusDB, i: CategoryInput): Promise<Category> {
+  const title = i.title.trim()
+  if (!title) throw new Error('Enter a name.')
+  if (i.type !== TransactionType.Expense && i.type !== TransactionType.Income) {
+    throw new Error('Categories are for expenses or income.')
+  }
+  const existing = i.id ? await db.categories.get(i.id) : undefined
+  if (i.id && !existing) throw new Error('Category not found.')
+  const sortOrder = existing
+    ? existing.sort_order
+    : 1 + Math.max(-1, ...(await db.categories.where('transaction_type').equals(i.type).toArray()).map((c) => c.sort_order))
+  const category: Category = {
+    ...existing,
+    id: existing?.id ?? crypto.randomUUID(),
+    model_state: ModelState.Active,
+    sync_state: 1,
+    title,
+    color: i.color,
+    transaction_type: existing?.transaction_type ?? i.type,
+    sort_order: sortOrder,
+  }
+  await db.categories.put(category)
+  return category
+}
+
+export async function setEntityDeleted(
+  db: PinansyusDB,
+  table: 'accounts' | 'categories',
+  id: string,
+  deleted: boolean,
+): Promise<void> {
+  await db[table].update(id, {
+    model_state: deleted ? ModelState.Deleted : ModelState.Active,
+    sync_state: 1,
+  })
+}
