@@ -1,60 +1,171 @@
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { periodRange, type Period } from '../domain/period'
+import { computeBalances } from '../domain/balances'
 import { colorToCss } from '../domain/colors'
-import { summarize } from '../domain/summary'
+import { periodRange, periodLabel, type Period } from '../domain/period'
+import { expenseTrend, summarize, type CurrencySummary } from '../domain/summary'
+import { Donut, TrendChart } from './Charts'
 import { PeriodBar } from './PeriodBar'
 import type { Refs } from './refs'
 
-const TOP = 6
+const ACCOUNT_PREVIEW = 8
+const NOTES_PER_CATEGORY = 3
+const MIN = -8.64e15
+const MAX = 8.64e15
 
-export function Overview({ refs, period, onPeriod }: { refs: Refs; period: Period; onPeriod: (p: Period) => void }) {
+interface Props {
+  refs: Refs
+  period: Period
+  onPeriod: (p: Period) => void
+  onOpenAccounts: () => void
+}
+
+export function Overview({ refs, period, onPeriod, onOpenAccounts }: Props) {
+  const [view, setView] = useState<'home' | 'report'>('home')
+  const [picked, setPicked] = useState<string | null>(null)
   const [start, end] = periodRange(period)
   const rows = useLiveQuery(
-    () => db.transactions.where('date').between(Number.isFinite(start) ? start : -8.64e15, Number.isFinite(end) ? end : 8.64e15, true, false).toArray(),
+    () => db.transactions.where('date').between(Number.isFinite(start) ? start : MIN, Number.isFinite(end) ? end : MAX, true, false).toArray(),
     [start, end],
   )
-  const summaries = rows ? summarize(rows, refs.accountById) : []
+  const all = useLiveQuery(() => db.transactions.toArray(), [])
+  if (!rows || !all) return null
+
+  const summaries = summarize(rows, refs.accountById)
+  const active = summaries.find((s) => s.currency === picked) ?? summaries[0]
+  const currency = active?.currency ?? refs.accounts[0]?.currency_code ?? ''
+
+  const hero = (onClick?: () => void) => (
+    <Hero refs={refs} active={active} currency={currency} summaries={summaries} onPick={setPicked} onClick={onClick} />
+  )
+
+  if (view === 'report') {
+    const cats = active ? [...active.expenseByCategory.entries()].sort((a, b) => b[1] - a[1]) : []
+    return (
+      <>
+        <button className="back" onClick={() => setView('home')}>‹ Overview</button>
+        <PeriodBar period={period} onChange={onPeriod} />
+        {hero()}
+        {cats.length === 0 && <p className="empty">No expenses in this period.</p>}
+        <ul className="catreport">
+          {cats.map(([id, amount]) => {
+            const cat = id ? refs.categoryById.get(id) : undefined
+            const notes = [...(active.notesByCategory.get(id) ?? [])].sort((a, b) => b[1] - a[1]).slice(0, NOTES_PER_CATEGORY)
+            return (
+              <li key={id ?? 'none'}>
+                <span className="pct" style={{ background: colorToCss(cat?.color ?? 0) }} aria-hidden="true">
+                  {Math.round((amount / active.expense) * 100)}%
+                </span>
+                <span className="catbody">
+                  <span className="cathead">
+                    <strong>{cat?.title ?? 'Uncategorized'}</strong>
+                    <strong>{refs.money(amount, currency)}</strong>
+                  </span>
+                  {notes.map(([note, v]) => (
+                    <span className="cathead sub" key={note}>
+                      <span>{note}</span>
+                      <span>{refs.money(v, currency)}</span>
+                    </span>
+                  ))}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </>
+    )
+  }
+
+  const balances = computeBalances(all)
+  const accounts = [...refs.accounts].sort((a, b) => a.title.localeCompare(b.title))
+  const shown = accounts.slice(0, ACCOUNT_PREVIEW)
+  const totals = new Map<string, number>()
+  for (const a of accounts) if (a.include_in_totals) totals.set(a.currency_code, (totals.get(a.currency_code) ?? 0) + (balances.get(a.id) ?? 0))
+  const monthly = period.unit === 'year' || period.unit === 'all'
+  const trend = expenseTrend(rows, refs.accountById, currency, start, end, monthly)
 
   return (
     <>
       <PeriodBar period={period} onChange={onPeriod} />
-      {rows && summaries.length === 0 && <p className="empty">Nothing recorded in this period.</p>}
-      {summaries.map((s) => {
-        const net = s.income - s.expense
-        const cats = [...s.expenseByCategory.entries()].sort((a, b) => b[1] - a[1])
-        const shown = cats.slice(0, TOP)
-        const rest = cats.slice(TOP).reduce((sum, [, v]) => sum + v, 0)
-        return (
-          <section className="card" key={s.currency} aria-label={`${s.currency} summary`}>
-            <h2>{s.currency}</h2>
-            <dl className="totals">
-              <div><dt>Spent</dt><dd className="neg">{refs.money(s.expense, s.currency)}</dd></div>
-              <div><dt>Earned</dt><dd className="pos">{refs.money(s.income, s.currency)}</dd></div>
-              <div><dt>Net</dt><dd className={net < 0 ? 'neg' : 'pos'}>{refs.money(net, s.currency)}</dd></div>
-            </dl>
-            {shown.length > 0 && (
-              <ul className="bars">
-                {shown.map(([id, amount]) => {
-                  const cat = id ? refs.categoryById.get(id) : undefined
-                  return (
-                    <li key={id ?? 'none'}>
-                      <span className="barhead">
-                        <span><i className="dot" style={{ background: colorToCss(cat?.color ?? 0) }} />{cat?.title ?? 'Uncategorized'}</span>
-                        <span>{refs.money(amount, s.currency)}</span>
-                      </span>
-                      <span className="bar"><span style={{ width: `${Math.max(2, (amount / s.expense) * 100)}%`, background: colorToCss(cat?.color ?? 0) }} /></span>
-                    </li>
-                  )
-                })}
-                {rest > 0 && (
-                  <li><span className="barhead"><span>Other</span><span>{refs.money(rest, s.currency)}</span></span></li>
-                )}
-              </ul>
-            )}
-          </section>
-        )
-      })}
+      {hero(() => setView('report'))}
+      {accounts.length > 0 && (
+        <button className="card cardbtn" onClick={onOpenAccounts} aria-label={`Accounts, ${accounts.length}. Open accounts`}>
+          <h2>Accounts</h2>
+          <ul className="plain">
+            {shown.map((a) => {
+              const b = balances.get(a.id) ?? 0
+              return (
+                <li key={a.id}>
+                  <span>{a.title}</span>
+                  <span className={b < 0 ? 'neg' : ''}>{refs.money(b, a.currency_code)}</span>
+                </li>
+              )
+            })}
+          </ul>
+          {accounts.length > shown.length && <p className="more">+ {accounts.length - shown.length} more accounts</p>}
+          {[...totals].sort(([x], [y]) => x.localeCompare(y)).map(([code, sum]) => (
+            <p className="balance" key={code}>
+              <span>Balance</span>
+              <span className={sum < 0 ? 'neg' : ''}>{refs.money(sum, code)}</span>
+            </p>
+          ))}
+        </button>
+      )}
+      {trend.length > 1 && (
+        <button className="card cardbtn" onClick={onOpenAccounts} aria-label="Trends. Open accounts">
+          <h2>Trends</h2>
+          <TrendChart points={trend} label={`Spending in ${currency}, ${periodLabel(period)}`} />
+        </button>
+      )}
     </>
+  )
+}
+
+function Hero({
+  refs,
+  active,
+  currency,
+  summaries,
+  onPick,
+  onClick,
+}: {
+  refs: Refs
+  active: CurrencySummary | undefined
+  currency: string
+  summaries: CurrencySummary[]
+  onPick: (c: string) => void
+  onClick?: () => void
+}) {
+  const slices = active
+    ? [...active.expenseByCategory.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([id, value]) => ({ value, color: colorToCss((id && refs.categoryById.get(id)?.color) || 0) }))
+    : []
+  const body = (
+    <>
+      <Donut slices={slices} />
+      <span className="herotext">
+        <span className="herolabel">Spent</span>
+        <span className="herototal">{refs.money(active?.expense ?? 0, currency)}</span>
+        {active && active.income > 0 && <span className="herolabel">Earned {refs.money(active.income, currency)}</span>}
+      </span>
+    </>
+  )
+  return (
+    <section className="hero" aria-label="Spending summary">
+      {onClick ? (
+        <button className="herobtn" onClick={onClick} aria-label={`Spent ${refs.money(active?.expense ?? 0, currency)}. Open spending by category`}>{body}</button>
+      ) : (
+        <div className="herobtn static">{body}</div>
+      )}
+      {summaries.length > 1 && (
+        <div className="chips" role="group" aria-label="Currency">
+          {summaries.map((s) => (
+            <button key={s.currency} aria-pressed={s.currency === currency} onClick={() => onPick(s.currency)}>{s.currency}</button>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
