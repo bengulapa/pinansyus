@@ -108,6 +108,12 @@ export function TransactionForm({
     }
   }
 
+  const amountOk = (parseAmount(amountText) ?? 0) > 0
+  const accountsOk = isTransfer ? !!from && !!to && from !== to : !!primaryId
+  const rateOk = !needsRate || Number(rateText) > 0
+  const valid = amountOk && accountsOk && rateOk
+  const hint = !amountOk ? 'Enter an amount.' : !accountsOk ? (isTransfer && from && from === to ? 'Pick two different accounts.' : 'Pick an account.') : !rateOk ? 'Enter an exchange rate.' : null
+
   const preview = primaryAcc ? parseAmount(amountText) : null
 
   return (
@@ -146,7 +152,7 @@ export function TransactionForm({
       )}
       {needsRate && (
         <label>
-          Exchange rate (1 {fromCode} = ? {toCode})
+          Exchange rate: 1 {fromCode} = ? {toCode} (check before saving)
           <input inputMode="decimal" value={rateText} onChange={(e) => setRateText(e.target.value)} />
         </label>
       )}
@@ -172,7 +178,8 @@ export function TransactionForm({
       </div>
       <footer className="foot">
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" onClick={() => void save()}>Save</button>
+        {!error && hint && <p className="muted">{hint}</p>}
+        <button className="primary" disabled={!valid} onClick={() => void save()}>Save</button>
         <button onClick={onClose}>Cancel</button>
         {initial && (
           <button className="danger" onClick={() => { void setDeleted(db, initial.id, true); onDeleted(initial.id); onClose() }}>

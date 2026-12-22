@@ -25,7 +25,7 @@ export default function App() {
   return (
     <main>
       <h1 className="app-title">Pinansyus</h1>
-      <ExportBanner />
+      {(tab === 'backup' || tab === 'transactions') && <ExportBanner />}
       {tab === 'transactions' && <Transactions refs={refs} onEdit={setEditing} />}
       {tab === 'accounts' && <Accounts refs={refs} onEdit={(item) => setEntity({ kind: 'account', item })} />}
       {tab === 'categories' && <Categories refs={refs} onEdit={(item) => setEntity({ kind: 'category', item })} />}
