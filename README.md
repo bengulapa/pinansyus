@@ -16,14 +16,14 @@ npm run dev
 npm test
 ```
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers)
 
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick `bengulapa/pinansyus`.
-2. Build command `npm run build`, output directory `dist`, production branch `main`.
-3. Open the resulting `*.pages.dev` URL on your phone in Chrome and use Install app / Add to Home screen.
-4. Import your backup in the Backup tab. Data stays in that device's browser, so export regularly.
+1. Cloudflare dashboard → Workers & Pages → Create application → import `bengulapa/pinansyus` from GitHub.
+2. Project name `pinansyus`, build command `npm run build`, deploy command `npx wrangler deploy`, production branch `main`.
+3. Open the resulting `*.workers.dev` URL on your phone (Safari on iPhone, Chrome on Android) and use Add to Home Screen / Install app.
+4. In the installed app, import your backup from Settings → Backup and restore. Data stays on that device, so export regularly.
 
-`public/_redirects` provides the single-page-app fallback.
+`wrangler.jsonc` serves `dist` with the single-page-app fallback, and `public/_headers` sets caching.
 
 ## Data rules
 
