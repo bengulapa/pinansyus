@@ -16,7 +16,14 @@ npm run dev
 npm test
 ```
 
-Deploy: Cloudflare Pages, build command `npm run build`, output directory `dist`.
+## Deploy (Cloudflare Pages)
+
+1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick `bengulapa/pinansyus`.
+2. Build command `npm run build`, output directory `dist`, production branch `main`.
+3. Open the resulting `*.pages.dev` URL on your phone in Chrome and use Install app / Add to Home screen.
+4. Import your backup in the Backup tab. Data stays in that device's browser, so export regularly.
+
+`public/_redirects` provides the single-page-app fallback.
 
 ## Data rules
 
