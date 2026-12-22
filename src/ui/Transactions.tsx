@@ -68,7 +68,7 @@ export function Transactions({ refs, period, onPeriod, onEdit, onSetup }: { refs
                   <span className="meta">
                     {isTransfer ? (
                       <>{from?.title ?? '?'} <TransferIcon /> {to?.title ?? '?'}</>
-                    ) : `${cat?.title ?? 'Uncategorized'} · ${(from ?? to)?.title ?? ''}`}
+                    ) : [t.note ? (cat?.title ?? 'Uncategorized') : '', (from ?? to)?.title ?? ''].filter(Boolean).join(' · ')}
                   </span>
                   {(pending || !t.include_in_reports) && (
                     <span className="badges">

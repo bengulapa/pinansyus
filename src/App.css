@@ -47,7 +47,12 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
   border-radius: var(--radius);
   background: var(--warn-bg);
   color: var(--warn-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
+.banner button { flex: none; min-height: 40px; padding: 0 14px; }
 
 .muted { color: var(--muted); }
 
@@ -123,7 +128,12 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
   border-radius: 999px;
   background: var(--warn-bg);
   color: var(--warn-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
+.banner button { flex: none; min-height: 40px; padding: 0 14px; }
 
 .badge.hidden { background: var(--brand-soft); color: var(--brand); }
 
