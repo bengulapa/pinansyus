@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
+import { Sheet } from './Sheet'
 import { recentIds, saveTransaction, setDeleted, suggestNotes } from '../db/transactions'
 import { formatAmount, parseAmount } from '../domain/money'
 import { TransactionState, TransactionType, type Transaction } from '../domain/schema'
@@ -117,12 +118,18 @@ export function TransactionForm({
   const preview = primaryAcc ? parseAmount(amountText) : null
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={initial ? 'Edit transaction' : 'New transaction'}>
-      <header className="bar">
-        <strong>{initial ? 'Edit transaction' : 'New transaction'}</strong>
-      </header>
-      <div className="body">
-
+    <Sheet
+      title={initial ? 'Edit transaction' : 'New transaction'}
+      onClose={onClose}
+      footer={
+        <>
+          {error && <p className="error" role="alert">{error}</p>}
+          {!error && hint && <p className="muted">{hint}</p>}
+          <button className="primary" disabled={!valid} onClick={() => void save()}>Save</button>
+          <button onClick={onClose}>Cancel</button>
+        </>
+      }
+    >
       <div className="seg">
         {TYPES.map((t) => (
           <button key={t.value} className={type === t.value ? 'on' : ''} onClick={() => { setType(t.value); setCategory('') }}>
@@ -175,18 +182,13 @@ export function TransactionForm({
       <label className="check"><input type="checkbox" checked={pending} onChange={(e) => setPending(e.target.checked)} /> Pending</label>
       <label className="check"><input type="checkbox" checked={inReports} onChange={(e) => setInReports(e.target.checked)} /> Include in reports</label>
 
-      </div>
-      <footer className="foot">
-        {error && <p className="error" role="alert">{error}</p>}
-        {!error && hint && <p className="muted">{hint}</p>}
-        <button className="primary" disabled={!valid} onClick={() => void save()}>Save</button>
-        <button onClick={onClose}>Cancel</button>
-        {initial && (
+      {initial && (
+        <div className="zone">
           <button className="danger" onClick={() => { void setDeleted(db, initial.id, true); onDeleted(initial.id); onClose() }}>
-            Delete
+            Delete transaction
           </button>
-        )}
-      </footer>
-    </div>
+        </div>
+      )}
+    </Sheet>
   )
 }

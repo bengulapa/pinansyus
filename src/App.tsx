@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { db } from './db/db'
+import { setEntityDeleted } from './db/entities'
 import { setDeleted } from './db/transactions'
 import type { Account, Category, Transaction } from './domain/schema'
 import { Accounts } from './ui/Accounts'
@@ -12,53 +13,89 @@ import './App.css'
 
 type Tab = 'transactions' | 'accounts' | 'categories' | 'backup'
 type EntityEdit = { kind: 'account'; item: Account | null } | { kind: 'category'; item: Category | null }
+interface Toast { text: string; undo: () => void }
 
 export default function App() {
   const refs = useRefs()
   const [tab, setTab] = useState<Tab>('transactions')
   const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
   const [entity, setEntity] = useState<EntityEdit | null>(null)
-  const [undoId, setUndoId] = useState<string | null>(null)
+  const [toast, setToast] = useState<Toast | null>(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 8000)
+    return () => clearTimeout(timer)
+  }, [toast])
 
   if (!refs) return null
 
+  const sheetOpen = !!editing || !!entity
+
+  function deleteEntity(table: 'accounts' | 'categories', id: string, label: string) {
+    void setEntityDeleted(db, table, id, true)
+    setToast({ text: `Deleted ${label}.`, undo: () => void setEntityDeleted(db, table, id, false) })
+  }
+
   return (
-    <main>
-      <h1 className="app-title">Pinansyus</h1>
-      {(tab === 'backup' || tab === 'transactions') && <ExportBanner />}
-      {tab === 'transactions' && <Transactions refs={refs} onEdit={setEditing} />}
-      {tab === 'accounts' && <Accounts refs={refs} onEdit={(item) => setEntity({ kind: 'account', item })} />}
-      {tab === 'categories' && <Categories refs={refs} onEdit={(item) => setEntity({ kind: 'category', item })} />}
-      {tab === 'backup' && <Backup />}
+    <>
+      <main inert={sheetOpen}>
+        <h1 className="app-title">Pinansyus</h1>
+        {tab === 'transactions' && <ExportBanner />}
+        {tab === 'transactions' && <Transactions refs={refs} onEdit={setEditing} onSetup={() => setTab('accounts')} />}
+        {tab === 'accounts' && (
+          <Accounts
+            refs={refs}
+            onEdit={(item) => setEntity({ kind: 'account', item })}
+            onAdd={() => setEntity({ kind: 'account', item: null })}
+          />
+        )}
+        {tab === 'categories' && <Categories refs={refs} onEdit={(item) => setEntity({ kind: 'category', item })} />}
+        {tab === 'backup' && <Backup />}
 
-      {tab === 'transactions' && refs.accounts.length > 0 && (
-        <button className="fab" aria-label="Add transaction" onClick={() => setEditing('new')}>+</button>
-      )}
+        {tab === 'transactions' && refs.accounts.length > 0 && (
+          <button className="fab" aria-label="Add transaction" onClick={() => setEditing('new')}>+</button>
+        )}
+        {tab === 'accounts' && refs.accounts.length > 0 && (
+          <button className="fab" aria-label="Add account" onClick={() => setEntity({ kind: 'account', item: null })}>+</button>
+        )}
+        {tab === 'categories' && (
+          <button className="fab" aria-label="Add category" onClick={() => setEntity({ kind: 'category', item: null })}>+</button>
+        )}
 
-      {(tab === 'accounts' || tab === 'categories') && (
-        <button className="fab" aria-label="Add" onClick={() => setEntity({ kind: tab === 'accounts' ? 'account' : 'category', item: null })}>+</button>
-      )}
+        {toast && (
+          <div className="toast" role="status">
+            {toast.text}
+            <button onClick={() => { toast.undo(); setToast(null) }}>Undo</button>
+          </div>
+        )}
 
-      {undoId && (
-        <div className="toast">
-          Deleted.{' '}
-          <button onClick={() => { void setDeleted(db, undoId, false); setUndoId(null) }}>Undo</button>
-        </div>
-      )}
-
-      <nav className="tabs">
-        {(['transactions', 'accounts', 'categories', 'backup'] as const).map((t) => (
-          <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)}>
-            {t[0].toUpperCase() + t.slice(1)}
-          </button>
-        ))}
-      </nav>
+        <nav className="tabs" aria-label="Sections">
+          {(['transactions', 'accounts', 'categories', 'backup'] as const).map((t) => (
+            <button key={t} className={tab === t ? 'on' : ''} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
+              {t[0].toUpperCase() + t.slice(1)}
+            </button>
+          ))}
+        </nav>
+      </main>
 
       {entity?.kind === 'account' && (
-        <AccountForm key={entity.item?.id ?? 'new'} refs={refs} initial={entity.item} onClose={() => setEntity(null)} />
+        <AccountForm
+          key={entity.item?.id ?? 'new'}
+          refs={refs}
+          initial={entity.item}
+          onClose={() => setEntity(null)}
+          onDelete={(a) => deleteEntity('accounts', a.id, a.title)}
+        />
       )}
       {entity?.kind === 'category' && (
-        <CategoryForm key={entity.item?.id ?? 'new'} initial={entity.item} defaultType={1} onClose={() => setEntity(null)} />
+        <CategoryForm
+          key={entity.item?.id ?? 'new'}
+          initial={entity.item}
+          defaultType={1}
+          onClose={() => setEntity(null)}
+          onDelete={(c) => deleteEntity('categories', c.id, c.title)}
+        />
       )}
 
       {editing && (
@@ -67,9 +104,11 @@ export default function App() {
           refs={refs}
           initial={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
-          onDeleted={setUndoId}
+          onDeleted={(id) =>
+            setToast({ text: 'Deleted transaction.', undo: () => void setDeleted(db, id, false) })
+          }
         />
       )}
-    </main>
+    </>
   )
 }

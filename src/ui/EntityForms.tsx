@@ -1,40 +1,35 @@
 import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { saveAccount, saveCategory, setEntityDeleted } from '../db/entities'
+import { saveAccount, saveCategory } from '../db/entities'
 import { ModelState, TransactionType, type Account, type Category } from '../domain/schema'
 import type { Refs } from './refs'
+import { Sheet } from './Sheet'
 
-function Sheet({
-  title, onClose, onSave, onDelete, error, children,
-}: {
-  title: string
-  onClose: () => void
-  onSave: () => void
-  onDelete?: () => void
-  error: string | null
-  children: React.ReactNode
-}) {
+function Footer({ error, valid, onSave, onClose }: { error: string | null; valid: boolean; onSave: () => void; onClose: () => void }) {
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
-      <header className="bar">
-        <strong>{title}</strong>
-      </header>
-      <div className="body">{children}</div>
-      <footer className="foot">
-        {error && <p className="error" role="alert">{error}</p>}
-        <button className="primary" onClick={onSave}>Save</button>
-        <button onClick={onClose}>Cancel</button>
-        {onDelete && <button className="danger" onClick={onDelete}>Delete</button>}
-      </footer>
+    <>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button className="primary" disabled={!valid} onClick={onSave}>Save</button>
+      <button onClick={onClose}>Cancel</button>
+    </>
+  )
+}
+
+function DeleteZone({ what, note, onDelete }: { what: string; note: string; onDelete: () => void }) {
+  return (
+    <div className="zone">
+      <p className="muted">{note}</p>
+      <button className="danger" onClick={onDelete}>Delete {what}</button>
     </div>
   )
 }
 
 export function AccountForm({
-  refs, initial, onClose,
-}: { refs: Refs; initial: Account | null; onClose: () => void }) {
+  refs, initial, onClose, onDelete,
+}: { refs: Refs; initial: Account | null; onClose: () => void; onDelete: (a: Account) => void }) {
   const [title, setTitle] = useState(initial?.title ?? '')
-  const [code, setCode] = useState(initial?.currency_code ?? '')
+  const [code, setCode] = useState(initial?.currency_code ?? (refs.currencyByCode.has('PHP') ? 'PHP' : ''))
   const [note, setNote] = useState(initial?.note ?? '')
   const [totals, setTotals] = useState(initial?.include_in_totals ?? true)
   const [error, setError] = useState<string | null>(null)
@@ -53,13 +48,11 @@ export function AccountForm({
     <Sheet
       title={initial ? 'Edit account' : 'New account'}
       onClose={onClose}
-      onSave={() => void save()}
-      onDelete={initial ? () => { void setEntityDeleted(db, 'accounts', initial.id, true); onClose() } : undefined}
-      error={error}
+      footer={<Footer error={error} valid={!!title.trim() && !!code} onSave={() => void save()} onClose={onClose} />}
     >
       <label>Name<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <label>
-        Currency
+        Currency{initial && <small>Can't change after creation.</small>}
         <select value={code} disabled={!!initial} onChange={(e) => setCode(e.target.value)}>
           <option value="">—</option>
           {codes.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -70,13 +63,16 @@ export function AccountForm({
         <input type="checkbox" checked={totals} onChange={(e) => setTotals(e.target.checked)} />
         Include in totals
       </label>
+      {initial && (
+        <DeleteZone what="account" note="Its transactions stay in your history and keep its name." onDelete={() => { onDelete(initial); onClose() }} />
+      )}
     </Sheet>
   )
 }
 
 export function CategoryForm({
-  initial, defaultType, onClose,
-}: { initial: Category | null; defaultType: number; onClose: () => void }) {
+  initial, defaultType, onClose, onDelete,
+}: { initial: Category | null; defaultType: number; onClose: () => void; onDelete: (c: Category) => void }) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [type, setType] = useState(initial?.transaction_type ?? defaultType)
   const [error, setError] = useState<string | null>(null)
@@ -94,9 +90,7 @@ export function CategoryForm({
     <Sheet
       title={initial ? 'Edit category' : 'New category'}
       onClose={onClose}
-      onSave={() => void save()}
-      onDelete={initial ? () => { void setEntityDeleted(db, 'categories', initial.id, true); onClose() } : undefined}
-      error={error}
+      footer={<Footer error={error} valid={!!title.trim()} onSave={() => void save()} onClose={onClose} />}
     >
       {!initial && (
         <div className="seg">
@@ -105,11 +99,21 @@ export function CategoryForm({
         </div>
       )}
       <label>Name<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+      {initial && (
+        <DeleteZone what="category" note="Transactions using it become Uncategorized." onDelete={() => { onDelete(initial); onClose() }} />
+      )}
     </Sheet>
   )
 }
 
 export function Categories({ refs, onEdit }: { refs: Refs; onEdit: (c: Category) => void }) {
+  const counts = useLiveQuery(async () => {
+    const m = new Map<string, number>()
+    await db.transactions.each((t) => {
+      if (t.model_state === ModelState.Active && t.category_id) m.set(t.category_id, (m.get(t.category_id) ?? 0) + 1)
+    })
+    return m
+  }, []) ?? new Map<string, number>()
   const groups = [
     ['Expense', TransactionType.Expense],
     ['Income', TransactionType.Income],
@@ -124,7 +128,7 @@ export function Categories({ refs, onEdit }: { refs: Refs; onEdit: (c: Category)
               .filter((c) => c.transaction_type === type && c.model_state === ModelState.Active)
               .sort((a, b) => a.sort_order - b.sort_order)
               .map((c) => (
-                <li key={c.id} onClick={() => onEdit(c)}><span>{c.title}</span></li>
+                <li key={c.id}><button className="rowbtn" onClick={() => onEdit(c)}><span className="titled"><i className="dot" style={{ background: `#${((c.color >>> 0) & 0xffffff).toString(16).padStart(6, '0')}` }} />{c.title}</span><span className="muted">{counts.get(c.id) ?? 0}</span></button></li>
               ))}
           </ul>
         </section>

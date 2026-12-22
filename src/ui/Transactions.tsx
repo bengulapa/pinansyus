@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { ModelState, TransactionState, TransactionType, type Transaction } from '../domain/schema'
@@ -10,7 +10,7 @@ function dayLabel(ms: number) {
   return new Date(ms).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-export function Transactions({ refs, onEdit }: { refs: Refs; onEdit: (t: Transaction) => void }) {
+export function Transactions({ refs, onEdit, onSetup }: { refs: Refs; onEdit: (t: Transaction) => void; onSetup: () => void }) {
   const [limit, setLimit] = useState(PAGE)
   const total = useLiveQuery(() => db.transactions.filter((t) => t.model_state === ModelState.Active).count(), [])
   const rows = useLiveQuery(
@@ -19,7 +19,19 @@ export function Transactions({ refs, onEdit }: { refs: Refs; onEdit: (t: Transac
   )
 
   if (!rows) return null
-  if (rows.length === 0) return <p className="empty">No transactions yet. Tap + to add one, or import a backup in the Backup tab.</p>
+  if (rows.length === 0) {
+    return refs.accounts.length === 0 ? (
+      <div className="empty">
+        <p>Add an account first, then you can record transactions.</p>
+        <div className="row center">
+          <button className="primary" onClick={onSetup}>Add an account</button>
+        </div>
+        <p>Or restore a backup from the Backup tab.</p>
+      </div>
+    ) : (
+      <p className="empty">No transactions yet. Tap + to add one.</p>
+    )
+  }
 
   let lastDay = ''
   return (
@@ -27,7 +39,7 @@ export function Transactions({ refs, onEdit }: { refs: Refs; onEdit: (t: Transac
       <ul className="list tx">
         {rows.map((t) => {
           const day = dayLabel(t.date)
-          const header = day !== lastDay ? <li className="day">{day}</li> : null
+          const header = day !== lastDay ? <li key={'d' + t.id} className="day">{day}</li> : null
           lastDay = day
           const from = t.account_from_id ? refs.accountById.get(t.account_from_id) : undefined
           const to = t.account_to_id ? refs.accountById.get(t.account_to_id) : undefined
@@ -41,27 +53,29 @@ export function Transactions({ refs, onEdit }: { refs: Refs; onEdit: (t: Transac
               ? refs.money(Math.round(t.amount * t.exchange_rate), to.currency_code)
               : null
           return (
-            <li key={t.id} className="item" onClick={() => onEdit(t)}>
+            <Fragment key={t.id}>
               {header}
-              <div className={`line${pending ? ' pending-row' : ''}`}>
-                <div className="main">
-                  <div className="title">{t.note || cat?.title || (isTransfer ? 'Transfer' : 'Uncategorized')}</div>
-                  <div className="meta">
+              <li className="item">
+              <button className={`line${pending ? ' pending-row' : ''}`} onClick={() => onEdit(t)}>
+                <span className="main">
+                  <span className="title">{t.note || cat?.title || (isTransfer ? 'Transfer' : 'Uncategorized')}</span>
+                  <span className="meta">
                     {isTransfer ? `${from?.title ?? '?'} → ${to?.title ?? '?'}` : `${cat?.title ?? 'Uncategorized'} · ${(from ?? to)?.title ?? ''}`}
-                  </div>
+                  </span>
                   {(pending || !t.include_in_reports) && (
-                    <div className="badges">
+                    <span className="badges">
                       {pending && <span className="badge">Pending</span>}
                       {!t.include_in_reports && <span className="badge hidden">Not in reports</span>}
-                    </div>
+                    </span>
                   )}
-                </div>
+                </span>
                 <span className={`amt ${sign < 0 ? 'neg' : sign > 0 ? 'pos' : ''}`}>
                   {refs.money(t.amount * (sign || 1), code)}
                   {converted && <small>→ {converted}</small>}
                 </span>
-              </div>
-            </li>
+              </button>
+              </li>
+            </Fragment>
           )
         })}
       </ul>

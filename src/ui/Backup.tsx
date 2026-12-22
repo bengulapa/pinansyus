@@ -16,7 +16,9 @@ function download(name: string, text: string) {
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
 
 export async function exportNow() {
-  download(`Pinansyus ${stamp()}.json`, await exportBackup(db))
+  const name = `Pinansyus ${stamp()}.json`
+  download(name, await exportBackup(db))
+  return name
 }
 
 export function ExportBanner() {
@@ -33,15 +35,32 @@ export function ExportBanner() {
   )
 }
 
+const FRIENDLY = 'That file is not a Financius v9 backup, so nothing was changed.'
+
 export function Backup() {
   const fileRef = useRef<HTMLInputElement>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null)
   const [report, setReport] = useState<ImportReport | null>(null)
-  const count = useLiveQuery(() => db.transactions.count(), [])
+  const counts = useLiveQuery(async () => ({
+    transactions: await db.transactions.count(),
+    accounts: await db.accounts.count(),
+  }), [])
+  const last = useLiveQuery(() => db.meta.get('lastExportedAt'), [])
+  const lastAt = typeof last?.value === 'number' ? new Date(last.value).toLocaleString() : null
+  const hasData = !!counts && counts.transactions + counts.accounts > 0
+
+  async function onExport() {
+    try {
+      const name = await exportNow()
+      setMessage({ text: `Saved ${name} to your Downloads.`, ok: true })
+    } catch {
+      setMessage({ text: 'Export failed. Nothing was saved.', ok: false })
+    }
+  }
 
   async function onImport(file: File) {
     if (
-      (await db.transactions.count()) > 0 &&
+      hasData &&
       !confirm('Replace ALL current data with this file? A snapshot of the current data will be downloaded first.')
     ) {
       return
@@ -50,20 +69,27 @@ export function Backup() {
       const { report, snapshot } = await importBackup(db, await file.text())
       if (snapshot) download(`pinansyus-snapshot-${stamp()}.json`, snapshot)
       setReport(report)
-      setMessage('Import complete.')
+      setMessage({ text: 'Import complete.', ok: true })
       await navigator.storage?.persist?.()
-    } catch (e) {
-      setMessage(`Import failed: ${e instanceof Error ? e.message : String(e)}`)
+    } catch {
+      setMessage({ text: FRIENDLY, ok: false })
     }
   }
 
   return (
     <>
-      <div className="row">
-        <button onClick={() => fileRef.current?.click()}>Import backup</button>
-        <button onClick={() => void exportNow()} disabled={!count}>
+      <section className="status">
+        <p><strong>Stored only on this phone.</strong> Nothing is uploaded.</p>
+        <p className="muted">
+          {counts ? `${counts.transactions} transactions, ${counts.accounts} accounts.` : ''}{' '}
+          {lastAt ? `Last exported ${lastAt}.` : 'Never exported.'}
+        </p>
+      </section>
+      <div className="stack">
+        <button className="primary" onClick={() => void onExport()} disabled={!hasData}>
           Export backup
         </button>
+        <button onClick={() => fileRef.current?.click()}>Import backup</button>
         <input
           ref={fileRef}
           type="file"
@@ -76,15 +102,15 @@ export function Backup() {
           }}
         />
       </div>
-      {message && <p>{message}</p>}
+      {message && <p className={message.ok ? 'muted' : 'error'} role="status">{message.text}</p>}
       {report && (report.droppedCurrencies.length > 0 || report.droppedTags > 0) && (
         <details>
-          <summary>Import report</summary>
+          <summary>What was changed during import</summary>
           <p>
-            Merged duplicate currencies:{' '}
-            {report.droppedCurrencies.map((c) => `${c.code} (${c.symbol})`).join(', ') || 'none'}
+            Duplicate currencies merged:{' '}
+            {report.droppedCurrencies.map((c) => c.code).join(', ') || 'none'}
           </p>
-          <p>Tags not imported: {report.droppedTags}</p>
+          <p>Tags skipped (not supported yet): {report.droppedTags}</p>
         </details>
       )}
     </>
