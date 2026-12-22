@@ -15,8 +15,10 @@
   --toast-ink: #ffffff;
   --radius: 14px;
   --tap: 48px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --update-h: 0px;
 
-  font: 16px/1.4 system-ui, 'Segoe UI', Roboto, sans-serif;
+  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
   color: var(--ink);
   background: var(--bg);
@@ -46,7 +48,7 @@
 
 body { margin: 0; }
 
-h1, h2 { margin: 0; font-weight: 600; }
+h1, h2 { margin: 0; font-weight: 650; text-wrap: balance; }
 
 p { margin: 0; }
 

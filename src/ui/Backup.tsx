@@ -40,6 +40,8 @@ export function ExportBanner() {
   )
 }
 
+const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+
 const FRIENDLY = 'That file is not a Financius v9 backup, so nothing was changed.'
 
 export function Backup() {
@@ -93,7 +95,7 @@ export function Backup() {
       <section className="status">
         <p><strong>Stored only on this phone.</strong> Nothing is uploaded.</p>
         <p className="muted">
-          {counts ? `${counts.transactions} transactions, ${counts.accounts} accounts.` : ''}{' '}
+          {counts ? `${plural(counts.transactions, 'transaction')}, ${plural(counts.accounts, 'account')}.` : ''}{' '}
           {lastAt ? `Last exported ${lastAt}.` : 'Never exported.'}
         </p>
       </section>

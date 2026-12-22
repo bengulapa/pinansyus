@@ -33,6 +33,12 @@ describe('saveTransaction', () => {
     expect(await balance('acc-cash')).toBe(before - 5000)
   })
 
+  it('rejects a missing date', async () => {
+    await expect(
+      saveTransaction(db, { type: TransactionType.Expense, amount: 100, date: NaN, accountFromId: 'acc-cash' }),
+    ).rejects.toThrow('Enter a date.')
+  })
+
   it('edits in place, keeping unknown fields and the id', async () => {
     await db.transactions.update('t2', { future_field: 'x' } as never)
     await saveTransaction(db, {

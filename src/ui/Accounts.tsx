@@ -1,13 +1,9 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../db/db'
-import { computeBalances } from '../domain/balances'
 import type { Account } from '../domain/schema'
-import type { Refs } from './refs'
+import { useBalances, type Refs } from './refs'
 
-export function Accounts({ refs, onEdit, onAdd }: { refs: Refs; onEdit: (a: Account) => void; onAdd: () => void }) {
-  const transactions = useLiveQuery(() => db.transactions.toArray(), [])
-  if (!transactions) return null
-  const balances = computeBalances(transactions)
+export function Accounts({ refs, onEdit, onAdd, onImport }: { refs: Refs; onEdit: (a: Account) => void; onAdd: () => void; onImport: () => void }) {
+  const balances = useBalances()
+  if (!balances) return null
   const sorted = [...refs.accounts].sort((a, b) => a.title.localeCompare(b.title))
 
   if (sorted.length === 0) {
@@ -16,8 +12,8 @@ export function Accounts({ refs, onEdit, onAdd }: { refs: Refs; onEdit: (a: Acco
         <p>No accounts yet.</p>
         <div className="row center">
           <button className="primary" onClick={onAdd}>Add your first account</button>
+          <button onClick={onImport}>Import a backup</button>
         </div>
-        <p>Or restore a backup from the Backup tab.</p>
       </div>
     )
   }

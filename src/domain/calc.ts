@@ -42,6 +42,11 @@ export function evaluate(expression: string): number | null {
 
 export const hasOperator = (expression: string) => /[0-9.][+\-−×÷*/]/.test(expression)
 
+const KEYBOARD: Record<string, string> = { '+': '+', '-': '−', '*': '×', x: '×', '/': '÷', '.': '.', ',': '.', Backspace: '⌫', '=': '=' }
+
+// Maps a physical keyboard key to the keypad key it stands for.
+export const keypadKey = (key: string): string | null => (/^[0-9]$/.test(key) ? key : (KEYBOARD[key] ?? null))
+
 // Applies one keypad press to the expression.
 export function press(expression: string, key: string): string {
   if (key === '⌫') return expression.slice(0, -1)
