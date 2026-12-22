@@ -63,7 +63,7 @@ export function expenseTrend(
     const acc = t.account_from_id ? accountById.get(t.account_from_id) : undefined
     if (acc?.currency_code === currency) amounts.push({ date: t.date, amount: t.amount })
   }
-  if (amounts.length === 0) return []
+  if (amounts.length === 0 && !(Number.isFinite(start) && Number.isFinite(end))) return []
   const lo = Number.isFinite(start) ? start : Math.min(...amounts.map((a) => a.date))
   const hi = Number.isFinite(end) ? end : Math.max(...amounts.map((a) => a.date)) + 1
   const points: TrendPoint[] = []

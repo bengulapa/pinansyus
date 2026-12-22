@@ -21,7 +21,8 @@ interface Props {
   onOpenAccounts: () => void
 }
 
-export function Overview({ refs, period, onPeriod, onOpenAccounts }: Props) {
+export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Props) {
+  const period: Period = shared.unit === 'month' ? shared : { unit: 'month', anchor: shared.anchor }
   const [view, setView] = useState<'home' | 'report'>('home')
   const [picked, setPicked] = useState<string | null>(null)
   const [start, end] = periodRange(period)
@@ -45,7 +46,7 @@ export function Overview({ refs, period, onPeriod, onOpenAccounts }: Props) {
     return (
       <>
         <button className="back" onClick={() => setView('home')}>‹ Overview</button>
-        <PeriodBar period={period} onChange={onPeriod} />
+        <PeriodBar period={period} onChange={onPeriod} hideUnits />
         {hero()}
         {cats.length === 0 && <p className="empty">No expenses in this period.</p>}
         <ul className="catreport">
@@ -87,7 +88,7 @@ export function Overview({ refs, period, onPeriod, onOpenAccounts }: Props) {
 
   return (
     <>
-      <PeriodBar period={period} onChange={onPeriod} />
+      <PeriodBar period={period} onChange={onPeriod} hideUnits />
       {hero(() => setView('report'))}
       {accounts.length > 0 && (
         <button className="card cardbtn" onClick={onOpenAccounts} aria-label={`Accounts, ${accounts.length}. Open accounts`}>
