@@ -18,7 +18,7 @@ import './App.css'
 
 type Tab = 'overview' | 'transactions' | 'accounts'
 type EntityEdit = { kind: 'account'; item: Account | null } | { kind: 'category'; item: Category | null }
-interface Toast { text: string; undo: () => void }
+interface Toast { text: string; undo?: () => void }
 
 export default function App() {
   const refs = useRefs()
@@ -29,6 +29,11 @@ export default function App() {
   useBackLayer(settings !== null, () => setSettings(null))
   const [entity, setEntity] = useState<EntityEdit | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
+  useEffect(() => {
+    const on = (e: Event) => setToast({ text: (e as CustomEvent<string>).detail })
+    window.addEventListener('pinansyus:toast', on)
+    return () => window.removeEventListener('pinansyus:toast', on)
+  }, [])
 
   useEffect(() => {
     if (!toast) return
@@ -77,7 +82,7 @@ export default function App() {
         {toast && (
           <div className="toast" role="status">
             {toast.text}
-            <button onClick={() => { toast.undo(); setToast(null) }}>Undo</button>
+            {toast.undo && <button onClick={() => { toast.undo?.(); setToast(null) }}>Undo</button>}
           </div>
         )}
 

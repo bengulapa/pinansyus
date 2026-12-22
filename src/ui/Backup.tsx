@@ -15,11 +15,14 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(url)
 }
 
+export const notify = (text: string) => window.dispatchEvent(new CustomEvent('pinansyus:toast', { detail: text }))
+
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
 
 export async function exportNow() {
   const name = `Pinansyus ${stamp()}.json`
   download(name, await exportBackup(db))
+  notify(`Exported ${name}.`)
   return name
 }
 
@@ -42,6 +45,7 @@ const FRIENDLY = 'That file is not a Financius v9 backup, so nothing was changed
 export function Backup() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null)
+  const [importing, setImporting] = useState(false)
   const [report, setReport] = useState<ImportReport | null>(null)
   const counts = useLiveQuery(async () => ({
     transactions: await db.transactions.count(),
@@ -67,15 +71,20 @@ export function Backup() {
     ) {
       return
     }
+    setImporting(true)
+    setMessage(null)
     try {
       const { report, snapshot } = await importBackup(db, await file.text())
       await mergeSeedDefaults(db, seedJson)
       if (snapshot) download(`pinansyus-snapshot-${stamp()}.json`, snapshot)
       setReport(report)
       setMessage({ text: 'Import complete.', ok: true })
+      notify('Import complete.')
       await navigator.storage?.persist?.()
     } catch {
       setMessage({ text: FRIENDLY, ok: false })
+    } finally {
+      setImporting(false)
     }
   }
 
@@ -89,10 +98,11 @@ export function Backup() {
         </p>
       </section>
       <div className="stack">
-        <button className="primary" onClick={() => void onExport()} disabled={!hasData}>
+        <button className="primary" onClick={() => void onExport()} disabled={!hasData || importing}>
           Export backup
         </button>
-        <button onClick={() => fileRef.current?.click()}>Import backup</button>
+        <button onClick={() => fileRef.current?.click()} disabled={importing} aria-busy={importing}>{importing ? 'Importing…' : 'Import backup'}</button>
+        {importing && <div className="progress" role="progressbar" aria-label="Importing backup"><span /></div>}
         <input
           ref={fileRef}
           type="file"
