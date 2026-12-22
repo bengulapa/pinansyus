@@ -294,6 +294,10 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 .chips button { min-height: 40px; padding: 0 14px; border-radius: 999px; }
 
 .error { color: var(--neg); font-size: 0.9rem; }
+.colors { border: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.colors legend { font-size: 0.9rem; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.swatch { width: 100%; min-height: 44px; aspect-ratio: 1; padding: 0; border-radius: 50%; border: 3px solid transparent; }
+.swatch.on { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--bg); }
 .ticon { vertical-align: -3px; margin: 0 2px; }
 .danger { color: var(--neg); }
 

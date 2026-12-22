@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { exportBackup, importBackup } from '../db/service'
+import { mergeSeedDefaults } from '../db/seed'
+import seedJson from '../assets/seed.json?raw'
 import type { ImportReport } from '../domain/backup'
 
 function download(name: string, text: string) {
@@ -67,6 +69,7 @@ export function Backup() {
     }
     try {
       const { report, snapshot } = await importBackup(db, await file.text())
+      await mergeSeedDefaults(db, seedJson)
       if (snapshot) download(`pinansyus-snapshot-${stamp()}.json`, snapshot)
       setReport(report)
       setMessage({ text: 'Import complete.', ok: true })

@@ -5,6 +5,7 @@ import { saveAccount, saveCategory } from '../db/entities'
 import { ModelState, TransactionType, type Account, type Category } from '../domain/schema'
 import type { Refs } from './refs'
 import { Sheet } from './Sheet'
+import { CATEGORY_COLORS, colorToCss } from '../domain/colors'
 
 function Footer({ error, valid, onSave, onClose }: { error: string | null; valid: boolean; onSave: () => void; onClose: () => void }) {
   return (
@@ -75,11 +76,12 @@ export function CategoryForm({
 }: { initial: Category | null; defaultType: number; onClose: () => void; onDelete: (c: Category) => void }) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [type, setType] = useState(initial?.transaction_type ?? defaultType)
+  const [color, setColor] = useState(initial?.color || CATEGORY_COLORS[Math.floor(Math.random() * CATEGORY_COLORS.length)])
   const [error, setError] = useState<string | null>(null)
 
   async function save() {
     try {
-      await saveCategory(db, { id: initial?.id, title, type, color: initial?.color ?? 0 })
+      await saveCategory(db, { id: initial?.id, title, type, color })
       onClose()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -99,6 +101,20 @@ export function CategoryForm({
         </div>
       )}
       <label>Name<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+      <fieldset className="colors">
+        <legend>Color</legend>
+        {CATEGORY_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className={c === color ? 'swatch on' : 'swatch'}
+            style={{ background: colorToCss(c) }}
+            aria-label={colorToCss(c)}
+            aria-pressed={c === color}
+            onClick={() => setColor(c)}
+          />
+        ))}
+      </fieldset>
       {initial && (
         <DeleteZone what="category" note="Transactions using it become Uncategorized." onDelete={() => { onDelete(initial); onClose() }} />
       )}
@@ -128,7 +144,7 @@ export function Categories({ refs, onEdit }: { refs: Refs; onEdit: (c: Category)
               .filter((c) => c.transaction_type === type && c.model_state === ModelState.Active)
               .sort((a, b) => a.sort_order - b.sort_order)
               .map((c) => (
-                <li key={c.id}><button className="rowbtn" onClick={() => onEdit(c)}><span className="titled"><i className="dot" style={{ background: `#${((c.color >>> 0) & 0xffffff).toString(16).padStart(6, '0')}` }} />{c.title}</span><span className="muted">{counts.get(c.id) ?? 0}</span></button></li>
+                <li key={c.id}><button className="rowbtn" onClick={() => onEdit(c)}><span className="titled"><i className="dot" style={{ background: colorToCss(c.color) }} />{c.title}</span><span className="muted">{counts.get(c.id) ?? 0}</span></button></li>
               ))}
           </ul>
         </section>
