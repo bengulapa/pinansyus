@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useBackLayer } from './useBackLayer'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { computeBalances } from '../domain/balances'
@@ -25,6 +26,7 @@ export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Pro
   const period: Period = shared.unit === 'month' ? shared : { unit: 'month', anchor: shared.anchor }
   const [view, setView] = useState<'home' | 'report'>('home')
   const [picked, setPicked] = useState<string | null>(null)
+  useBackLayer(view === 'report', () => setView('home'))
   const [start, end] = periodRange(period)
   const rows = useLiveQuery(
     () => db.transactions.where('date').between(Number.isFinite(start) ? start : MIN, Number.isFinite(end) ? end : MAX, true, false).toArray(),
@@ -107,14 +109,14 @@ export function Overview({ refs, period: shared, onPeriod, onOpenAccounts }: Pro
           {accounts.length > shown.length && <p className="more">+ {accounts.length - shown.length} more accounts</p>}
           {[...totals].sort(([x], [y]) => x.localeCompare(y)).map(([code, sum]) => (
             <p className="balance" key={code}>
-              <span>Balance</span>
+              <span>{code} total</span>
               <span className={sum < 0 ? 'neg' : ''}>{refs.money(sum, code)}</span>
             </p>
           ))}
         </button>
       )}
       {trend.length > 1 && (
-        <button className="card cardbtn" onClick={onOpenAccounts} aria-label="Trends. Open accounts">
+        <button className="card cardbtn" onClick={onOpenAccounts}>
           <h2>Trends</h2>
           <TrendChart points={trend} label={`Spending in ${currency}, ${periodLabel(period)}`} />
         </button>

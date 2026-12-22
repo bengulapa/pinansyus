@@ -7,6 +7,7 @@ import { Accounts } from './ui/Accounts'
 import { UpdatePrompt } from './ui/UpdatePrompt'
 import { ExportBanner } from './ui/Backup'
 import { AccountForm, CategoryForm } from './ui/EntityForms'
+import { useBackLayer } from './ui/useBackLayer'
 import { Settings, type SettingsPage } from './ui/Settings'
 import { TransactionForm } from './ui/TransactionForm'
 import { Overview } from './ui/Overview'
@@ -25,6 +26,7 @@ export default function App() {
   const [period, setPeriod] = useState<Period>({ unit: 'month', anchor: Date.now() })
   const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
   const [settings, setSettings] = useState<SettingsPage | null>(null)
+  useBackLayer(settings !== null, () => setSettings(null))
   const [entity, setEntity] = useState<EntityEdit | null>(null)
   const [toast, setToast] = useState<Toast | null>(null)
 

@@ -7,12 +7,11 @@ import type { Refs } from './refs'
 import { Sheet } from './Sheet'
 import { CATEGORY_COLORS, colorToCss } from '../domain/colors'
 
-function Footer({ error, valid, onSave, onClose }: { error: string | null; valid: boolean; onSave: () => void; onClose: () => void }) {
+function Footer({ error, valid, onSave }: { error: string | null; valid: boolean; onSave: () => void }) {
   return (
     <>
       {error && <p className="error" role="alert">{error}</p>}
       <button className="primary" disabled={!valid} onClick={onSave}>Save</button>
-      <button onClick={onClose}>Cancel</button>
     </>
   )
 }
@@ -47,9 +46,10 @@ export function AccountForm({
 
   return (
     <Sheet
+      onCancel={onClose}
       title={initial ? 'Edit account' : 'New account'}
       onClose={onClose}
-      footer={<Footer error={error} valid={!!title.trim() && !!code} onSave={() => void save()} onClose={onClose} />}
+      footer={<Footer error={error} valid={!!title.trim() && !!code} onSave={() => void save()} />}
     >
       <label>Name<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <label>
@@ -90,9 +90,10 @@ export function CategoryForm({
 
   return (
     <Sheet
+      onCancel={onClose}
       title={initial ? 'Edit category' : 'New category'}
       onClose={onClose}
-      footer={<Footer error={error} valid={!!title.trim()} onSave={() => void save()} onClose={onClose} />}
+      footer={<Footer error={error} valid={!!title.trim()} onSave={() => void save()} />}
     >
       {!initial && (
         <div className="seg">

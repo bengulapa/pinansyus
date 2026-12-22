@@ -4,10 +4,11 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([di
 
 // Modal sheet: focus moves in and is trapped, Escape and Android Back close it, focus returns on close.
 export function Sheet({
-  title, onClose, footer, children,
+  title, onClose, onCancel, footer, children,
 }: {
   title: string
   onClose: () => void
+  onCancel?: () => void
   footer: React.ReactNode
   children: React.ReactNode
 }) {
@@ -58,7 +59,9 @@ export function Sheet({
   return (
     <div ref={ref} className="sheet" role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown}>
       <header className="bar">
+        {onCancel && <button onClick={onCancel}>Cancel</button>}
         <strong>{title}</strong>
+        {onCancel && <span className="barpad" aria-hidden="true" />}
       </header>
       <div className="body">{children}</div>
       <footer className="foot">{footer}</footer>
