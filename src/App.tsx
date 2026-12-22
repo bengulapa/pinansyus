@@ -45,7 +45,7 @@ export default function App() {
       <main inert={sheetOpen}>
         <h1 className="app-title">Pinansyus</h1>
         {(tab === 'overview' || tab === 'transactions') && <ExportBanner />}
-        {tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} />}
+        {tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} onOpenAccounts={() => setTab('accounts')} />}
         {tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} onEdit={setEditing} onSetup={() => setTab('accounts')} />}
         {tab === 'accounts' && (
           <Accounts
