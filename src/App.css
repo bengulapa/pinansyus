@@ -350,3 +350,5 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 .settingshead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .settingshead h2 { font-size: 1.1rem; }
 .rowbtn[aria-pressed="true"] { font-weight: 700; }
+.updatebar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; justify-content: center; align-items: center; gap: 12px; padding: 8px 12px; background: var(--brand); color: #fff; }
+.updatebar button { min-height: 40px; padding: 0 16px; border: 1px solid #fff; border-radius: var(--radius); background: transparent; color: #fff; font-weight: 600; }

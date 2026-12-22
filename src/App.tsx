@@ -4,6 +4,7 @@ import { setEntityDeleted } from './db/entities'
 import { setDeleted } from './db/transactions'
 import type { Account, Category, Transaction } from './domain/schema'
 import { Accounts } from './ui/Accounts'
+import { UpdatePrompt } from './ui/UpdatePrompt'
 import { ExportBanner } from './ui/Backup'
 import { AccountForm, CategoryForm } from './ui/EntityForms'
 import { Settings, type SettingsPage } from './ui/Settings'
@@ -44,6 +45,7 @@ export default function App() {
 
   return (
     <>
+      <UpdatePrompt />
       <main inert={sheetOpen}>
         <div className="titlebar">
           <h1 className="app-title">Pinansyus</h1>
