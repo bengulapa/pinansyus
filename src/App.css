@@ -294,6 +294,7 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 .chips button { min-height: 40px; padding: 0 14px; border-radius: 999px; }
 
 .error { color: var(--neg); font-size: 0.9rem; }
+.ticon { vertical-align: -3px; margin: 0 2px; }
 .danger { color: var(--neg); }
 
 @media (prefers-reduced-motion: no-preference) {

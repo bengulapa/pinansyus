@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { ModelState, TransactionState, TransactionType, type Transaction } from '../domain/schema'
 import type { Refs } from './refs'
+import { TransferIcon } from './TransferIcon'
 
 const PAGE = 100
 
@@ -60,7 +61,9 @@ export function Transactions({ refs, onEdit, onSetup }: { refs: Refs; onEdit: (t
                 <span className="main">
                   <span className="title">{t.note || cat?.title || (isTransfer ? 'Transfer' : 'Uncategorized')}</span>
                   <span className="meta">
-                    {isTransfer ? `${from?.title ?? '?'} → ${to?.title ?? '?'}` : `${cat?.title ?? 'Uncategorized'} · ${(from ?? to)?.title ?? ''}`}
+                    {isTransfer ? (
+                      <>{from?.title ?? '?'} <TransferIcon /> {to?.title ?? '?'}</>
+                    ) : `${cat?.title ?? 'Uncategorized'} · ${(from ?? to)?.title ?? ''}`}
                   </span>
                   {(pending || !t.include_in_reports) && (
                     <span className="badges">
@@ -71,7 +74,7 @@ export function Transactions({ refs, onEdit, onSetup }: { refs: Refs; onEdit: (t
                 </span>
                 <span className={`amt ${sign < 0 ? 'neg' : sign > 0 ? 'pos' : ''}`}>
                   {refs.money(t.amount * (sign || 1), code)}
-                  {converted && <small>→ {converted}</small>}
+                  {converted && <small><TransferIcon size={12} /> {converted}</small>}
                 </span>
               </button>
               </li>
