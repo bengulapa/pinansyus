@@ -9,6 +9,7 @@ export interface Refs {
   accountById: Map<string, Account>
   categoryById: Map<string, Category>
   currencyByCode: Map<string, Currency>
+  defaultCurrency: string | undefined
   money: (amount: number, currencyCode: string) => string
 }
 
@@ -16,9 +17,12 @@ export function useRefs(): Refs | undefined {
   const accounts = useLiveQuery(() => db.accounts.toArray(), [])
   const categories = useLiveQuery(() => db.categories.toArray(), [])
   const currencies = useLiveQuery(() => db.currencies.toArray(), [])
+  const currencyByCode = new Map((currencies ?? []).map((c) => [c.code, c]))
+  const meta = useLiveQuery(() => db.meta.get('defaultCurrency'), [])
   if (!accounts || !categories || !currencies) return undefined
-  const currencyByCode = new Map(currencies.map((c) => [c.code, c]))
+  const saved = typeof meta?.value === 'string' && currencyByCode.has(meta.value) ? meta.value : undefined
   return {
+    defaultCurrency: saved ?? (currencyByCode.has('PHP') ? 'PHP' : undefined),
     accounts: accounts.filter((a) => a.model_state === ModelState.Active),
     categories: categories.filter((c) => c.model_state === ModelState.Active),
     accountById: new Map(accounts.map((a) => [a.id, a])),
