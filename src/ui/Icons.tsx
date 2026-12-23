@@ -11,8 +11,8 @@ export function PlusIcon({ size = 24 }: IconProps) {
 export function SettingsIcon({ size = 22 }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
-      <path d="m19.4 15 .1.1a2 2 0 0 1-2.8 2.8l-.1-.1a2 2 0 0 0-3.4 1.4v.2a2 2 0 0 1-4 0v-.2a2 2 0 0 0-3.4-1.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A2 2 0 0 0 4.4 11H4.2a2 2 0 0 1 0-4h.2a2 2 0 0 0 1.4-3.4l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A2 2 0 0 0 12 2.2V2a2 2 0 0 1 4 0v.2a2 2 0 0 0 3.4 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A2 2 0 0 0 20.8 7h.2a2 2 0 0 1 0 4h-.2a2 2 0 0 0-1.4 3.4Z" transform="scale(.82) translate(2.6 2.6)" />
+      <path d="M10.26 2.15h3.48l.29 2.53 1.71.71 2-1.58 2.45 2.45-1.58 2 .71 1.71 2.53.29v3.48l-2.53.29-.71 1.71 1.58 2-2.45 2.45-2-1.58-1.71.71-.29 2.53h-3.48l-.29-2.53-1.71-.71-2 1.58-2.45-2.45 1.58-2-.71-1.71-2.53-.29v-3.48l2.53-.29.71-1.71-1.58-2 2.45-2.45 2 1.58 1.71-.71Z" />
+      <circle cx="12" cy="12" r="3.25" />
     </svg>
   )
 }

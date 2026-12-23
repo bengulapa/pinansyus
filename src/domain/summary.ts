@@ -1,3 +1,4 @@
+import { periodRange, shiftPeriod } from './period'
 import { ModelState, TransactionState, TransactionType, type Account, type Transaction } from './schema'
 
 export interface CurrencySummary {
@@ -40,6 +41,42 @@ export function summarize(transactions: Transaction[], accountById: Map<string, 
     }
   }
   return [...out.values()].sort((a, b) => b.expense + b.income - (a.expense + a.income))
+}
+
+export interface MonthTotal {
+  anchor: number
+  expense: number
+  income: number
+}
+
+// Totals for one currency over the `count` months ending with the month of `end`, oldest first.
+export function monthlyTotals(
+  transactions: Transaction[],
+  accountById: Map<string, Account>,
+  currency: string,
+  end: number,
+  count: number,
+): MonthTotal[] {
+  return Array.from({ length: count }, (_, i) => {
+    const { anchor } = shiftPeriod({ unit: 'month', anchor: end }, i - count + 1)
+    const [from, to] = periodRange({ unit: 'month', anchor })
+    const s = summarize(transactions.filter((t) => t.date >= from && t.date < to), accountById).find((x) => x.currency === currency)
+    return { anchor, expense: s?.expense ?? 0, income: s?.income ?? 0 }
+  })
+}
+
+// What to compare the month of `anchor` with: the month before, cut off at today's day number
+// while the selected month is still running so a part month is not measured against a whole one.
+export function previousRange(anchor: number, now = Date.now()): { start: number; end: number; throughDay: number | null } {
+  const a = new Date(anchor)
+  const n = new Date(now)
+  const [y, m] = [a.getFullYear(), a.getMonth()]
+  const start = new Date(y, m - 1, 1).getTime()
+  const running = n.getFullYear() === y && n.getMonth() === m
+  if (running && n.getDate() < new Date(y, m, 0).getDate()) {
+    return { start, end: new Date(y, m - 1, n.getDate() + 1).getTime(), throughDay: n.getDate() }
+  }
+  return { start, end: new Date(y, m, 1).getTime(), throughDay: null }
 }
 
 export interface TrendPoint {

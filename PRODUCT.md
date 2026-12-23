@@ -10,7 +10,7 @@ web
 A single person (the owner) tracking personal money. Primary device is a Redmi Note 13, used one-handed. Two situations: quick add right after paying, and a weekly review and cleanup of past transactions.
 
 ## Product Purpose
-View, add to and update the owner's Financius v9 backup data in a modern, phone-first app. Success means every existing record can be browsed and corrected, new ones are quick to enter, and export returns the data losslessly. Search, composable filters and more reports follow later.
+View, add to and update the owner's Financius v9 backup data in a modern, phone-first app. Success means every existing record can be browsed and corrected, new ones are quick to enter, and export returns the data losslessly. Transactions can be searched and filtered, and months compared.
 
 ## Positioning
 Local-first and private: all data lives in the browser's IndexedDB, with no accounts, no sync, no analytics and no network calls. The repository is public, but real data is never committed.
@@ -26,7 +26,7 @@ Import and export of Financius v9 JSON backups is the data lifecycle; the device
 - Tags UI and budgets are deferred.
 
 ## Brand Commitments
-Name: Pinansyus. No logo or voice commitments beyond a placeholder green "P" icon.
+Name: Pinansyus. The icon is a white ₱ in a mango, pink and turquoise ring on violet, and the default color theme (Ube) matches it; Green is an alternative. No voice commitments.
 
 ## Evidence on Hand
 No user testimonials or analytics. Only a synthetic fixture (`fixtures/synthetic-v9.json`) lives in the repo; the real export is private.

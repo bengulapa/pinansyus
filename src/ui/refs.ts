@@ -17,6 +17,10 @@ export interface Refs {
 // Summed once per database change, not on every render.
 export const useBalances = () => useLiveQuery(async () => computeBalances(await db.transactions.toArray()), [])
 
+/** By name, with accounts left out of totals last. */
+export const sortAccounts = (accounts: Account[]) =>
+  [...accounts].sort((a, b) => Number(b.include_in_totals) - Number(a.include_in_totals) || a.title.localeCompare(b.title))
+
 export function useRefs(): Refs | undefined {
   const accounts = useLiveQuery(() => db.accounts.toArray(), [])
   const categories = useLiveQuery(() => db.categories.toArray(), [])

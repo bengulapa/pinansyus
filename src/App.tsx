@@ -13,6 +13,7 @@ import { TransactionForm } from './ui/TransactionForm'
 import { Overview } from './ui/Overview'
 import type { Period } from './domain/period'
 import { Transactions } from './ui/Transactions'
+import { NO_FILTER } from './domain/filter'
 import { useRefs } from './ui/refs'
 import { PlusIcon, SettingsIcon } from './ui/Icons'
 import './App.css'
@@ -25,6 +26,7 @@ export default function App() {
   const refs = useRefs()
   const [tab, setTab] = useState<Tab>('overview')
   const [period, setPeriod] = useState<Period>({ unit: 'month', anchor: Date.now() })
+  const [filter, setFilter] = useState(NO_FILTER)
   const [editing, setEditing] = useState<Transaction | 'new' | null>(null)
   const [settings, setSettings] = useState<SettingsPage | null>(null)
   useBackLayer(settings !== null, () => setSettings(null))
@@ -67,7 +69,7 @@ export default function App() {
         )}
         {!settings && (tab === 'overview' || tab === 'transactions') && <ExportBanner />}
         {!settings && tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} onOpenAccounts={() => setTab('accounts')} />}
-        {!settings && tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} onEdit={setEditing} onSetup={() => setTab('accounts')} onImport={() => setSettings('backup')} />}
+        {!settings && tab === 'transactions' && <Transactions refs={refs} period={period} onPeriod={setPeriod} filter={filter} onFilter={setFilter} onEdit={setEditing} onSetup={() => setTab('accounts')} onImport={() => setSettings('backup')} />}
         {!settings && tab === 'accounts' && (
           <Accounts
             refs={refs}

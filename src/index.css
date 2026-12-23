@@ -1,47 +1,80 @@
 :root {
-  --bg: #faf8f4;
-  --surface: #ffffff;
-  --ink: #1f2a24;
-  --muted: #55625a;
-  --line: #8a8478;
-  --brand: #1f6b46;
-  --brand-ink: #ffffff;
-  --brand-soft: #e3efe7;
-  --neg: #9b3018;
-  --pos: #1b6b3f;
-  --warn-bg: #fbeed2;
-  --warn-ink: #6b4a00;
-  --toast-bg: #26332b;
-  --toast-ink: #ffffff;
   --radius: 14px;
   --tap: 48px;
   --safe-top: env(safe-area-inset-top, 0px);
   --update-h: 0px;
 
-  font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
+  /* 500, not 400: Manrope's regular weight is thin in small grey text */
+  font: 500 16px/1.5 'Manrope Variable', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #131815;
-    --surface: #1c231f;
-    --ink: #edf2ee;
-    --muted: #a3b0a8;
-    --line: #6f8076;
-    --brand: #6fcf9b;
-    --brand-ink: #0c1a12;
-    --brand-soft: #1f3328;
-    --neg: #ff9d88;
-    --pos: #86d9a6;
-    --warn-bg: #3a2f12;
-    --warn-ink: #f3d78a;
-    --toast-bg: #edf2ee;
-    --toast-ink: #131815;
-  }
+/* Colour blocks (see ui/theme.ts). Ube is the base; another colour adds a light and a dark block.
+   They match any element, so the theme list can preview them. */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --bg: #faf9fc;
+  --surface: #ffffff;
+  --ink: #231d33;
+  --muted: #5d5670;
+  --line: #878096;
+  --brand: #4b3590;
+  --brand-ink: #ffffff;
+  --brand-soft: #ece8f7;
+  --accent: #e89b00;
+  --neg: #9b3018;
+  --pos: #1b6b3f;
+  --warn-bg: #fbeed2;
+  --warn-ink: #6b4a00;
+  --toast-bg: #2c2540;
+  --toast-ink: #ffffff;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #14121b;
+  --surface: #1e1b29;
+  --ink: #f0eef7;
+  --muted: #aaa4bd;
+  --line: #746d8c;
+  --brand: #b9a6ff;
+  --brand-ink: #170f33;
+  --brand-soft: #2b2445;
+  --accent: #ffb627;
+  --neg: #ff9d88;
+  --pos: #86d9a6;
+  --warn-bg: #3a2f12;
+  --warn-ink: #f3d78a;
+  --toast-bg: #f0eef7;
+  --toast-ink: #14121b;
+}
+
+[data-color='green'][data-theme='light'] {
+  --bg: #faf8f4;
+  --ink: #1f2a24;
+  --muted: #55625a;
+  --line: #8a8478;
+  --brand: #1f6b46;
+  --brand-soft: #e3efe7;
+  --accent: #1f6b46;
+  --toast-bg: #26332b;
+}
+
+[data-color='green'][data-theme='dark'] {
+  --bg: #131815;
+  --surface: #1c231f;
+  --ink: #edf2ee;
+  --muted: #a3b0a8;
+  --line: #6f8076;
+  --brand: #6fcf9b;
+  --brand-ink: #0c1a12;
+  --brand-soft: #1f3328;
+  --accent: #6fcf9b;
+  --toast-bg: #edf2ee;
+  --toast-ink: #131815;
 }
 
 * { box-sizing: border-box; }
