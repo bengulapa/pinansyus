@@ -188,7 +188,7 @@ A single saturated brand color over quiet, faintly tinted neutrals, with semanti
 
 ### Primary
 - **Ube** (`ube`): the default brand, matching the app icon. Hero block, primary buttons, add button, selected segments and chips, card titles, app title and focus ring.
-- **Ube Cream** (`ube-soft`): tonal fill for operator keys, progress tracks, "Not in reports" badges and disabled controls.
+- **Ube Cream** (`ube-soft`): tonal fill for totals, operator keys, progress tracks, "Not in reports" badges and disabled controls.
 
 ### Secondary
 - **Ripe Mango** (`ripe-mango`): a marker, not a surface. The bar over the active tab and the current month's report bar.
@@ -266,7 +266,7 @@ Sturdy and thumb-sized: solid borders, clear fills, generous targets.
 
 ### Cards / Containers
 - **Cards:** `surface`, 1px border, 14px radius, 16px padding, brand-colored title. A linked card makes its whole area tappable.
-- **Net worth:** one card per currency with a large total and plain Assets and Debts rows.
+- **Net worth:** opened by tapping a total on Accounts. One card per currency with a large total and plain Assets and Debts rows.
 - **Hero:** solid brand block holding the category donut, "Spent" label, total and currency chips.
 
 ### Inputs / Fields
