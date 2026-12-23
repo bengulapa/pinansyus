@@ -12,6 +12,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Pinansyus</title>
+    <script>
+      // Set the theme before first paint to avoid a light flash; src/ui/theme.ts takes over once the app loads.
+      const mode = localStorage.getItem('theme')
+      document.documentElement.dataset.theme =
+        mode === 'light' || mode === 'dark' ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      document.documentElement.dataset.color = localStorage.getItem('color') || 'ube'
+    </script>
   </head>
   <body>
     <div id="root"></div>

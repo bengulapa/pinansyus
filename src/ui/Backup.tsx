@@ -23,6 +23,9 @@ const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
 // Desktop browsers can share too, but there a download is what people expect.
 const prefersShare = () => matchMedia('(pointer: coarse)').matches && canShareFiles(navigator)
 
+// The backup is already out by now, so failing to record the date must not report it as failed.
+const recordExport = () => markExported(db).catch(() => {})
+
 // Opens the share sheet on phones and downloads elsewhere. Returns null when the person cancels.
 async function backUp(share = prefersShare()): Promise<{ text: string; ok: boolean } | null> {
   try {
@@ -32,13 +35,13 @@ async function backUp(share = prefersShare()): Promise<{ text: string; ok: boole
       const result = await shareFile(navigator, textFile(name, json))
       if (result === 'cancelled') return null
       if (result === 'shared') {
-        await markExported(db)
+        await recordExport()
         notify('Backup shared.')
         return { text: `Shared ${name}.txt.`, ok: true }
       }
     }
     download(`${name}.json`, json)
-    await markExported(db)
+    await recordExport()
     notify(`Exported ${name}.json.`)
     return { text: `Saved ${name}.json to your Downloads.`, ok: true }
   } catch {

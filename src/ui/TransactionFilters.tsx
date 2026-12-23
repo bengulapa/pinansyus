@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NO_FILTER, UNCATEGORIZED, filterCount, type TxFilter } from '../domain/filter'
 import { TransactionType } from '../domain/schema'
-import type { Refs } from './refs'
+import { sortAccounts, type Refs } from './refs'
 
 const TYPES = [
   { value: null, label: 'All' },
@@ -50,7 +50,7 @@ export function TransactionFilters({ refs, filter, onChange }: { refs: Refs; fil
               Account
               <select value={filter.accountId} onChange={(e) => set({ accountId: e.target.value })}>
                 <option value="">Any account</option>
-                {refs.accounts.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+                {sortAccounts(refs.accounts).map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
               </select>
             </label>
             {filter.type !== TransactionType.Transfer && (
