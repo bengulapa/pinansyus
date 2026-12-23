@@ -21,6 +21,13 @@ describe('db service', () => {
     expect(out.accounts.find((a: { id: string }) => a.id === 'acc-cash').future_field).toBe('kept')
   })
 
+  it('keeps unknown top-level fields until the next import replaces them', async () => {
+    await importBackup(db, JSON.stringify({ ...JSON.parse(fixture), future_top: { a: 1 } }))
+    expect(JSON.parse(await snapshotJson(db)).future_top).toEqual({ a: 1 })
+    await importBackup(db, fixture)
+    expect(JSON.parse(await snapshotJson(db))).not.toHaveProperty('future_top')
+  })
+
   it('snapshots existing data before replacing', async () => {
     await importBackup(db, fixture)
     const { snapshot } = await importBackup(db, fixture)

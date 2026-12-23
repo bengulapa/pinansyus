@@ -32,3 +32,11 @@ dist-ssr
 !fixtures/synthetic-v9.json
 !public/**/*.json
 !src/assets/seed.json
+!.mcp.json
+!.impeccable/design.json
+
+# Scratch files and reference screenshots - may contain real financial data
+tmp/
+
+# Playwright MCP output
+.playwright-mcp
