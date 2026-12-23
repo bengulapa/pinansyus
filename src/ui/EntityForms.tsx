@@ -125,7 +125,7 @@ export function CategoryForm({
         ))}
       </fieldset>
       {initial && (
-        <DeleteZone what="category" note="Transactions using it become Uncategorized." onDelete={() => { onDelete(initial); onClose() }} />
+        <DeleteZone what="category" note="Its transactions stay in your history and keep its name." onDelete={() => { onDelete(initial); onClose() }} />
       )}
     </Sheet>
   )
