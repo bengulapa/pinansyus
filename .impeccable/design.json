@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T07:45:00Z",
+  "title": "Design System: Pinansyus",
+  "extensions": {
+    "colorMeta": {
+      "ube": { "role": "primary", "displayName": "Ube", "canonical": "#4b3590", "tonalRamp": ["#170f33", "#2b1f55", "#3b2a73", "#4b3590", "#6d55b8", "#9a85dd", "#b9a6ff", "#ece8f7"] },
+      "ripe-mango": { "role": "secondary", "displayName": "Ripe Mango", "canonical": "#e89b00", "tonalRamp": ["#3a2700", "#6b4a00", "#a66f00", "#e89b00", "#ffb627", "#ffce6b", "#f3d78a", "#fbeed2"] },
+      "pandan": { "role": "secondary", "displayName": "Pandan", "canonical": "#1f6b46", "tonalRamp": ["#0c1a12", "#14392a", "#1a5238", "#1f6b46", "#3b9a6c", "#6fcf9b", "#a9e3c4", "#e3efe7"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#231d33", "tonalRamp": ["#14121b", "#231d33", "#3f3855", "#5d5670", "#878096", "#aaa4bd", "#d5d1e0", "#faf9fc"] },
+      "money-out": { "role": "tertiary", "displayName": "Money Out", "canonical": "#9b3018", "tonalRamp": ["#3d1109", "#6a2010", "#9b3018", "#c4492e", "#e56a50", "#ff9d88", "#ffc7bb", "#ffede9"] },
+      "money-in": { "role": "tertiary", "displayName": "Money In", "canonical": "#1b6b3f", "tonalRamp": ["#08251a", "#124a2c", "#1b6b3f", "#2c8c56", "#54b57d", "#86d9a6", "#bcecce", "#e8f8ee"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Spent total and amount entry" },
+      "headline": { "displayName": "Headline", "purpose": "App title" },
+      "title": { "displayName": "Title", "purpose": "Card and settings headings" },
+      "body": { "displayName": "Body", "purpose": "Running text" },
+      "amount": { "displayName": "Amount", "purpose": "List amounts" },
+      "label": { "displayName": "Label", "purpose": "Field labels and secondary rows" },
+      "badge": { "displayName": "Badge", "purpose": "Status pills" }
+    },
+    "shadows": [
+      { "name": "add-button-lift", "value": "0 6px 16px rgba(0,0,0,0.22), 0 2px 4px rgba(0,0,0,0.14)", "purpose": "Floating add button only" }
+    ],
+    "motion": [
+      { "name": "sheet-rise", "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Sheet entrance, 24px rise and fade" },
+      { "name": "progress-slide", "value": "1s ease-in-out infinite", "purpose": "Indeterminate progress" }
+    ],
+    "breakpoints": [
+      { "name": "narrow-filters", "value": "max-width: 359px" },
+      { "name": "column-cap", "value": "min-width: 560px" },
+      { "name": "wide-padding", "value": "min-width: 600px" },
+      { "name": "short-landscape", "value": "orientation: landscape and max-height: 500px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width save action in sheet footers.",
+      "html": "<button class=\"ds-btn-primary\">Save</button>",
+      "css": ".ds-btn-primary{width:100%;min-height:52px;padding:0 16px;border:1px solid var(--brand,#4b3590);border-radius:12px;background:var(--brand,#4b3590);color:var(--brand-ink,#fff);font:600 1.05rem 'Manrope Variable',system-ui,sans-serif;cursor:pointer}.ds-btn-primary:hover{background:var(--brand,#4b3590)}.ds-btn-primary:focus-visible{outline:3px solid var(--brand,#4b3590);outline-offset:2px}.ds-btn-primary:disabled{background:var(--brand-soft,#ece8f7);color:var(--muted,#5d5670);border-color:var(--line,#878096);cursor:default}"
+    },
+    {
+      "name": "Add button",
+      "kind": "button",
+      "refersTo": "fab",
+      "description": "The only elevated element.",
+      "html": "<button class=\"ds-fab\" aria-label=\"Add transaction\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></button>",
+      "css": ".ds-fab{width:60px;height:60px;padding:0;display:grid;place-items:center;border:none;border-radius:50%;background:var(--brand,#4b3590);color:var(--brand-ink,#fff);box-shadow:0 6px 16px rgba(0,0,0,.22),0 2px 4px rgba(0,0,0,.14);cursor:pointer}.ds-fab:hover{background:var(--brand,#4b3590)}.ds-fab:focus-visible{outline:3px solid var(--brand,#4b3590);outline-offset:2px}"
+    },
+    {
+      "name": "Category chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "One-tap choices; selected fills with brand.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Food</button><button class=\"ds-chip\" aria-pressed=\"false\">Transportation</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-chip{min-height:44px;padding:0 14px;border:1px solid var(--line,#878096);border-radius:22px;background:var(--surface,#fff);color:var(--ink,#231d33);font:500 1rem 'Manrope Variable',system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:var(--brand,#4b3590)}.ds-chip[aria-pressed=true]{background:var(--brand,#4b3590);color:var(--brand-ink,#fff);font-weight:700}.ds-chip:focus-visible{outline:3px solid var(--brand,#4b3590);outline-offset:2px}"
+    },
+    {
+      "name": "Segmented control",
+      "kind": "custom",
+      "refersTo": "chip-selected",
+      "description": "Transaction type and period switching.",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"true\">Expense</button><button aria-pressed=\"false\">Income</button><button aria-pressed=\"false\">Transfer</button></div>",
+      "css": ".ds-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line,#878096);border-radius:12px;overflow:hidden}.ds-seg button{min-height:48px;border:none;background:var(--surface,#fff);color:var(--ink,#231d33);font:500 1rem 'Manrope Variable',system-ui,sans-serif;cursor:pointer}.ds-seg button:hover{background:var(--brand-soft,#ece8f7)}.ds-seg button[aria-pressed=true]{background:var(--brand,#4b3590);color:var(--brand-ink,#fff)}.ds-seg button:focus-visible{outline:3px solid var(--brand,#4b3590);outline-offset:-5px}.ds-seg button[aria-pressed=true]:focus-visible{outline-color:var(--brand-ink,#fff)}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Muted label over a bordered field.",
+      "html": "<label class=\"ds-field\">Note<input type=\"text\" placeholder=\"Lunch\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:6px;color:var(--muted,#5d5670);font:500 .875rem/1.35 'Manrope Variable',system-ui,sans-serif}.ds-field input{min-height:48px;padding:0 12px;border:1px solid var(--line,#878096);border-radius:12px;background:var(--surface,#fff);color:var(--ink,#231d33);font:500 1rem 'Manrope Variable',system-ui,sans-serif}.ds-field input:hover{border-color:var(--brand,#4b3590)}.ds-field input:focus-visible{outline:3px solid var(--brand,#4b3590);outline-offset:2px}"
+    },
+    {
+      "name": "Tab bar",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Three tabs with a Ripe Mango marker on the active one.",
+      "html": "<nav class=\"ds-tabs\"><button aria-current=\"page\">Overview</button><button>Transactions</button><button>Accounts</button></nav>",
+      "css": ".ds-tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface,#fff);border-top:1px solid var(--line,#878096)}.ds-tabs button{min-height:48px;border:none;background:transparent;color:var(--muted,#5d5670);font:500 .8125rem 'Manrope Variable',system-ui,sans-serif;cursor:pointer}.ds-tabs button:hover{color:var(--ink,#231d33)}.ds-tabs button[aria-current]{color:var(--brand,#4b3590);font-weight:700;box-shadow:inset 0 3px 0 var(--accent,#e89b00)}.ds-tabs button:focus-visible{outline:3px solid var(--brand,#4b3590);outline-offset:-5px}"
+    },
+    {
+      "name": "Summary card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat bordered card with a brand title and tabular rows.",
+      "html": "<section class=\"ds-card\"><h2>Accounts</h2><ul><li><span>Cash</span><span class=\"ds-out\">-1,427.85</span></li><li><span>Savings</span><span>2,000.00</span></li></ul></section>",
+      "css": ".ds-card{padding:16px;border:1px solid var(--line,#878096);border-radius:14px;background:var(--surface,#fff);color:var(--ink,#231d33);font:500 1rem/1.5 'Manrope Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-card h2{margin:0 0 12px;color:var(--brand,#4b3590);font-size:1.05rem;font-weight:700}.ds-card ul{list-style:none;margin:0;padding:0}.ds-card li{display:flex;justify-content:space-between;gap:12px;min-height:32px;align-items:center}.ds-out{color:var(--neg,#9b3018)}"
+    },
+    {
+      "name": "Keypad",
+      "kind": "custom",
+      "refersTo": "keypad-key",
+      "description": "Thumb-sized calculator keys (excerpt).",
+      "html": "<div class=\"ds-keypad\"><button>7</button><button>8</button><button>9</button><button class=\"ds-op\" aria-label=\"Divide\">÷</button><button class=\"ds-op\" aria-label=\"Equals\">=</button><button class=\"ds-done\">Done</button></div>",
+      "css": ".ds-keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ds-keypad button{min-height:52px;border:1px solid var(--line,#878096);border-radius:12px;background:var(--surface,#fff);color:var(--ink,#231d33);font:500 1.3rem 'Manrope Variable',system-ui,sans-serif;cursor:pointer}.ds-keypad button:hover{border-color:var(--brand,#4b3590)}.ds-keypad .ds-op{background:var(--brand-soft,#ece8f7);color:var(--brand,#4b3590);font-weight:700}.ds-keypad .ds-done{grid-column:span 3;background:var(--brand,#4b3590);border-color:var(--brand,#4b3590);color:var(--brand-ink,#fff);font-size:1.05rem;font-weight:600}.ds-keypad button:focus-visible{outline:3px solid var(--brand,#4b3590);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Pinansyus",
+    "overview": "The system is named for the product itself: a personal money record that lives on one phone, is entered in seconds with one thumb, and is trusted because it is exact. The voice is calm and precise. Figures are the content; everything else is a quiet frame of flat surfaces, thin rules and one confident brand color taken from the app icon.\n\nThe anti-reference is a bank or fintech dashboard. There are no stacked stat tiles, gradient balance cards, upsells or nudges. State is reported honestly and plainly: pending, excluded from totals, not in reports, never backed up.",
+    "keyCharacteristics": [
+      "One column, phone first, with 48px tap targets and primary actions within thumb reach.",
+      "Flat, bordered surfaces; only the add button lifts.",
+      "One typeface (Manrope) with tabular figures everywhere.",
+      "Four color modes (Ube or Pandan, light or dark) sharing one structure.",
+      "Sturdy, thumb-sized controls."
+    ],
+    "rules": [
+      { "name": "The Role Token Rule", "body": "Components use CSS role variables, never hex, so all four modes work without per-component overrides.", "section": "colors" },
+      { "name": "The Sign Before Color Rule", "body": "Red and green reinforce a minus sign or a label; they never carry the meaning alone.", "section": "colors" },
+      { "name": "The Neutral Disc Rule", "body": "User category colors are data, not theme. Charts place them on a `surface` disc so no theme color can swallow a slice.", "section": "colors" },
+      { "name": "The Tabular Figures Rule", "body": "Every number uses tabular figures so columns align and totals don't jitter.", "section": "typography" },
+      { "name": "The One Lift Rule", "body": "Nothing except the add button casts a shadow. Inset shadows used as selection markers are not elevation.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep primary actions in the lower half of the screen and targets at 48px where possible, never below 44px.",
+      "Do verify every change in all four color modes.",
+      "Do use tabular figures and keep amounts on one line.",
+      "Do say plainly when something is pending, excluded or not backed up.",
+      "Do disable motion under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't make it look like a bank or fintech dashboard: no gradient balance cards, stat-tile grids or promotional banners.",
+      "Don't add shadows to cards, rows, inputs or keys.",
+      "Don't hard-code hex values in components.",
+      "Don't use Ripe Mango as a text color or large fill.",
+      "Don't rely on color alone to convey sign or status."
+    ]
+  }
+}

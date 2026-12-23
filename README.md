@@ -1,19 +1,30 @@
 # Pinansyus
 
-A local-first personal expense tracker (PWA), inspired by Financius. It can import and export Financius v9 JSON backups losslessly.
+A local-first personal expense tracker (PWA), inspired by Financius. It imports and exports Financius v9 JSON backups, preserving your records ([details](docs/BACKUP_FORMAT.md#round-trip-guarantees)).
 
 ## Privacy
 
-- All data lives in your browser's IndexedDB. Nothing is sent to any server.
+- Your records live in your browser's IndexedDB. Nothing is sent to any server.
 - Real backups are never committed: `*.json` is gitignored except `fixtures/synthetic-v9.json`, which is entirely fake.
 - Keep your backup files on your own devices.
+
+## Documentation
+
+- [User guide](docs/USER_GUIDE.md): install, record, review and back up.
+- [Architecture](docs/ARCHITECTURE.md): libraries, structure, data model and diagrams.
+- [Backup format](docs/BACKUP_FORMAT.md): fields, import behaviour and round-trip guarantees.
+- [Contributing](CONTRIBUTING.md): setup, checks and conventions.
+- [Design system](DESIGN.md)
+- [Product notes](PRODUCT.md)
 
 ## Development
 
 ```
 npm install
 npm run dev
+npm run lint
 npm test
+npm run build
 ```
 
 ## Deploy (Cloudflare Workers)
