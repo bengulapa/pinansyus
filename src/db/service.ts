@@ -1,6 +1,9 @@
 import { mostUsedCurrency, parseBackup, serializeBackup, type ImportReport } from '../domain/backup'
-import type { Backup } from '../domain/schema'
+import { backupSchema, type Backup } from '../domain/schema'
 import type { PinansyusDB } from './db'
+
+// meta key holding the imported file's unknown top-level fields.
+const EXTRA_KEY = 'backupExtra'
 
 export async function snapshotJson(db: PinansyusDB): Promise<string> {
   const [currencies, categories, tags, accounts, transactions] = await Promise.all([
@@ -10,7 +13,8 @@ export async function snapshotJson(db: PinansyusDB): Promise<string> {
     db.accounts.toArray(),
     db.transactions.toArray(),
   ])
-  const backup: Backup = { version: 9, currencies, categories, tags, accounts, transactions }
+  const extra = (await db.meta.get(EXTRA_KEY))?.value as Record<string, unknown> | undefined
+  const backup: Backup = { ...extra, version: 9, currencies, categories, tags, accounts, transactions }
   return serializeBackup(backup)
 }
 
@@ -43,6 +47,8 @@ export async function importBackup(
       await db.accounts.bulkAdd(backup.accounts)
       await db.transactions.bulkAdd(backup.transactions)
       await db.meta.delete('lastExportedAt')
+      const extra = Object.entries(backup).filter(([key]) => !(key in backupSchema.shape))
+      await db.meta.put({ key: EXTRA_KEY, value: Object.fromEntries(extra) })
       const used = mostUsedCurrency(backup)
       if (used) await db.meta.put({ key: 'defaultCurrency', value: used })
     },
