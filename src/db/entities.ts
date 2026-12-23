@@ -7,6 +7,8 @@ export interface AccountInput {
   currencyCode: string
   note: string
   includeInTotals: boolean
+  /** Leave undefined to keep the saved value. */
+  isDebt?: boolean
 }
 
 export async function saveAccount(db: PinansyusDB, i: AccountInput): Promise<Account> {
@@ -28,6 +30,7 @@ export async function saveAccount(db: PinansyusDB, i: AccountInput): Promise<Acc
     note: i.note.trim(),
     balance: existing?.balance ?? 0,
     include_in_totals: i.includeInTotals,
+    ...(i.isDebt !== undefined && { is_debt: i.isDebt }),
   }
   await db.accounts.put(account)
   return account

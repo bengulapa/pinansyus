@@ -31,6 +31,8 @@ export const accountSchema = z
     note: z.string().nullish(),
     balance: z.number(),
     include_in_totals: z.boolean(),
+    // Pinansyus only; absent means "guess from the name".
+    is_debt: z.boolean().optional(),
   })
   .passthrough()
 

@@ -6,6 +6,7 @@ import { ModelState, TransactionType, type Account, type Category, type Tag } fr
 import type { Refs } from './refs'
 import { Sheet } from './Sheet'
 import { CATEGORY_COLORS, colorName, colorToCss } from '../domain/colors'
+import { isDebtAccount } from '../domain/networth'
 
 function Footer({ error, valid, onSave }: { error: string | null; valid: boolean; onSave: () => void }) {
   return (
@@ -33,6 +34,8 @@ export function AccountForm({
   const [note, setNote] = useState(initial?.note ?? '')
   const [totals, setTotals] = useState(initial?.include_in_totals ?? true)
   const [error, setError] = useState<string | null>(null)
+  // Stays undefined until touched, so the box keeps following the name.
+  const [debt, setDebt] = useState(initial?.is_debt)
   const codes = [...refs.currencyByCode.keys()].sort()
   const saving = useRef(false)
 
@@ -40,7 +43,7 @@ export function AccountForm({
     if (saving.current) return
     saving.current = true
     try {
-      await saveAccount(db, { id: initial?.id, title, currencyCode: code, note, includeInTotals: totals })
+      await saveAccount(db, { id: initial?.id, title, currencyCode: code, note, includeInTotals: totals, isDebt: debt })
       onClose()
     } catch (e) {
       saving.current = false
@@ -68,6 +71,11 @@ export function AccountForm({
         <input type="checkbox" checked={totals} onChange={(e) => setTotals(e.target.checked)} />
         Include in totals
       </label>
+      <label className="check">
+        <input type="checkbox" checked={isDebtAccount({ title, is_debt: debt })} onChange={(e) => setDebt(e.target.checked)} />
+        Debt account (credit card or loan)
+      </label>
+      <p className="more">A negative balance always counts as debt.</p>
       {initial && (
         <DeleteZone what="account" note="Its transactions stay in your history and keep its name." onDelete={() => { onDelete(initial); onClose() }} />
       )}

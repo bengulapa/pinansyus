@@ -48,7 +48,11 @@ Search matches notes, categories, tags and account names; every word must match.
 
 ## Accounts
 
-Lists balances and totals per currency. Turn off **Include in totals** to keep an account out of the totals. Deleting an account keeps its transactions, which still show its name.
+Shows net worth for each currency: assets, debts and the difference. Accounts are listed under **Assets** and **Debts**.
+
+An account counts as a debt when its balance is negative, or when it is marked **Debt account** in its settings. New and imported accounts with "Credit" or "CC" in the name are marked automatically until you change the box. Record what you owe as a negative balance: an expense on a credit card does this for you.
+
+Turn off **Include in totals** to keep an account out of net worth and totals. Deleting an account keeps its transactions, which still show its name.
 
 ## Categories
 
