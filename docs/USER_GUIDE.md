@@ -21,7 +21,7 @@ Tap **+** on Overview or Transactions.
 1. Choose **Expense**, **Income** or **Transfer**.
 2. Type the amount. The keypad also calculates, for example `120+45×2`. Tap **Done**.
 3. Check the account. The last one you used is already selected.
-4. Optionally pick a category and add a note. Recent categories and notes are suggested.
+4. Optionally pick a category, add a note and add tags. Recent categories and notes are suggested.
 5. Tap **Save**.
 
 **More options** holds the date and time, **Pending** and **Include in reports**.
@@ -44,15 +44,23 @@ If you used several currencies, switch between them with the chips under the tot
 
 Browse by **Week** (starting Monday), **Month**, **Year** or **All**. Tap the period name to jump back to the current one.
 
-Search matches notes, categories and account names; every word must match. **Filters** narrows by type, account, category and amount. If nothing matches, **Search all time** widens the search.
+Search matches notes, categories, tags and account names; every word must match. **Filters** narrows by type, account, category, tag and amount. If nothing matches, **Search all time** widens the search.
 
 ## Accounts
 
-Lists balances and totals per currency. Turn off **Include in totals** to keep an account out of the totals. Deleting an account keeps its transactions, which still show its name.
+Lists balances and a total per currency, largest number first (without converting between currencies). Tap a total to open **Net worth**, which shows assets, debts and the difference for each currency, with accounts listed under **Assets** and **Debts**.
+
+An account counts as a debt when its balance is negative, or when it is marked **Debt account** in its settings. New and imported accounts with "Credit" or "CC" in the name are marked automatically until you change the box. Record what you owe as a negative balance: an expense on a credit card does this for you.
+
+Turn off **Include in totals** to keep an account out of net worth and totals. Deleting an account keeps its transactions, which still show its name.
 
 ## Categories
 
 **Settings → Categories** adds, renames, recolors and deletes expense and income categories. Deleted categories can no longer be picked. Past transactions that used one still show its name.
+
+## Tags
+
+A transaction has one category but can have several tags, so tags suit things that cut across categories, such as a trip or a reimbursable expense. Add one from the transaction form with **+ Tag**. **Settings → Tags** adds, renames and deletes them. Past transactions that used a deleted tag still show it.
 
 ## Back up and restore
 

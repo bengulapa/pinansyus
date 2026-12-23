@@ -91,9 +91,11 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 .status { padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); margin-top: 8px; }
 .status p + p { margin-top: 4px; }
 .totals { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
-.total { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius); background: var(--brand-soft); min-width: 120px; }
-
+.total { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border: none; border-radius: var(--radius); background: var(--brand-soft); min-width: 140px; font: inherit; text-align: left; }
 .total .amt { text-align: left; }
+.total-more { display: inline-flex; align-items: center; gap: 2px; font-size: 0.85rem; font-weight: 600; color: var(--brand); }
+.total-more svg { display: block; }
+.networth-total { margin-bottom: 8px; font-size: 1.75rem; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 /* Accounts left out of totals; overrides the red of a negative balance too. */
 .excluded, .excluded .neg, .excluded .badge.hidden { color: var(--muted); }
 
@@ -330,6 +332,9 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tagadd { display: flex; gap: 8px; align-items: flex-end; }
+.tagadd label { flex: 1; min-width: 0; }
+.tagadd button { min-height: var(--tap); }
 
 .error { color: var(--neg); font-size: 0.9rem; }
 .colors { border: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }

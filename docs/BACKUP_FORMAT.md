@@ -21,12 +21,14 @@ Every record has `id` (string) and `model_state` (1 active, 2 deleted), and may 
 | Record | Fields |
 |---|---|
 | Currency | `code`, `symbol`, `symbol_position`, `decimal_separator`, `group_separator`, `decimal_count` |
-| Account | `currency_code`, `title`, `note?`, `balance`, `include_in_totals` |
+| Account | `currency_code`, `title`, `note?`, `balance`, `include_in_totals`, `is_debt` (optional) |
 | Category | `title`, `color`, `transaction_type`, `sort_order` |
 | Tag | `title` |
 | Transaction | `account_from_id?`, `account_to_id?`, `category_id?`, `tag_ids`, `date`, `amount`, `exchange_rate`, `note?`, `transaction_state`, `transaction_type`, `include_in_reports` |
 
 `?` marks fields that may be missing or `null`. `tag_ids` defaults to empty.
+
+`is_debt` is added by Pinansyus, not Financius. It is written only after the debt box is changed on an account; without it, the app guesses from the name.
 
 ## Values
 
@@ -63,7 +65,7 @@ Records are preserved, including soft-deleted rows and fields the app doesn't kn
 
 Unknown top-level keys are kept from the last imported file and written back on export.
 
-Edits made in the app set `sync_state` to 1 on accounts and categories, and keep other unknown fields.
+Edits made in the app set `sync_state` to 1 on accounts, categories and tags, and keep other unknown fields.
 
 ## Files
 

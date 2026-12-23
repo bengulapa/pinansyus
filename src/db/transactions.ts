@@ -14,6 +14,7 @@ export interface TransactionInput {
   accountFromId?: string | null
   accountToId?: string | null
   categoryId?: string | null
+  tagIds?: string[]
   note?: string
   pending?: boolean
   includeInReports?: boolean
@@ -50,6 +51,7 @@ export async function saveTransaction(db: PinansyusDB, i: TransactionInput): Pro
     account_from_id: i.type === TransactionType.Income ? null : i.accountFromId,
     account_to_id: i.type === TransactionType.Expense ? null : i.accountToId,
     category_id: isTransfer ? null : (i.categoryId ?? null),
+    ...(i.tagIds && { tag_ids: i.tagIds }),
     note: i.note?.trim() ?? '',
     transaction_state: i.pending ? TransactionState.Pending : TransactionState.Confirmed,
     include_in_reports: i.includeInReports ?? true,

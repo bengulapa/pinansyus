@@ -1,5 +1,5 @@
 import type { PinansyusDB } from './db'
-import { ModelState, TransactionType, type Account, type Category } from '../domain/schema'
+import { ModelState, TransactionType, type Account, type Category, type Tag } from '../domain/schema'
 
 export interface AccountInput {
   id?: string
@@ -7,6 +7,8 @@ export interface AccountInput {
   currencyCode: string
   note: string
   includeInTotals: boolean
+  /** Leave undefined to keep the saved value. */
+  isDebt?: boolean
 }
 
 export async function saveAccount(db: PinansyusDB, i: AccountInput): Promise<Account> {
@@ -28,6 +30,7 @@ export async function saveAccount(db: PinansyusDB, i: AccountInput): Promise<Acc
     note: i.note.trim(),
     balance: existing?.balance ?? 0,
     include_in_totals: i.includeInTotals,
+    ...(i.isDebt !== undefined && { is_debt: i.isDebt }),
   }
   await db.accounts.put(account)
   return account
@@ -65,9 +68,39 @@ export async function saveCategory(db: PinansyusDB, i: CategoryInput): Promise<C
   return category
 }
 
+export interface TagInput {
+  id?: string
+  title: string
+}
+
+// Names are unique ignoring case: adding one that exists returns it (restoring it if deleted).
+export async function saveTag(db: PinansyusDB, i: TagInput): Promise<Tag> {
+  const title = i.title.trim()
+  if (!title) throw new Error('Enter a name.')
+  const existing = i.id ? await db.tags.get(i.id) : undefined
+  if (i.id && !existing) throw new Error('Tag not found.')
+  const same = (await db.tags.toArray())
+    .filter((t) => t.id !== existing?.id && t.title.toLowerCase() === title.toLowerCase())
+    .sort((a, b) => a.model_state - b.model_state)[0]
+  if (same?.model_state === ModelState.Active) {
+    if (existing) throw new Error('That tag already exists.')
+    return same
+  }
+  const reuse = existing ?? same
+  const tag: Tag = {
+    ...reuse,
+    id: reuse?.id ?? crypto.randomUUID(),
+    model_state: ModelState.Active,
+    sync_state: 1,
+    title,
+  }
+  await db.tags.put(tag)
+  return tag
+}
+
 export async function setEntityDeleted(
   db: PinansyusDB,
-  table: 'accounts' | 'categories',
+  table: 'accounts' | 'categories' | 'tags',
   id: string,
   deleted: boolean,
 ): Promise<void> {

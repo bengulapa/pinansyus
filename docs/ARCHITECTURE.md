@@ -127,7 +127,7 @@ A sixth table, `meta`, holds app bookkeeping (last export, default currency, see
 | `model_state` | 1 active, 2 deleted (soft delete, so undo is possible) |
 | `amount` | Integer scaled by 100 for every currency |
 
-Balances are computed from active, confirmed transactions (`domain/balances.ts`), not from the stored `Account.balance`. Reports (`domain/summary.ts`) also leave out transfers and transactions excluded from reports, and never mix currencies.
+Balances are computed from active, confirmed transactions (`domain/balances.ts`), not from the stored `Account.balance`. Net worth (`domain/networth.ts`) splits accounts included in totals into assets and debts, per currency. Reports (`domain/summary.ts`) also leave out transfers and transactions excluded from reports, and never mix currencies.
 
 ## Key flows
 

@@ -2,29 +2,31 @@ import { useState } from 'react'
 import { db } from '../db/db'
 import type { Refs } from './refs'
 import { Backup } from './Backup'
-import { Categories } from './EntityForms'
-import type { Category } from '../domain/schema'
+import { Categories, Tags } from './EntityForms'
+import type { Category, Tag } from '../domain/schema'
 import { CheckIcon, ChevronIcon, PlusIcon } from './Icons'
 import { COLORS, getColor, getMode, MODES, setColor, setMode, type ColorId, type ModeId } from './theme'
 
-export type SettingsPage = 'menu' | 'categories' | 'backup' | 'currency' | 'theme'
+export type SettingsPage = 'menu' | 'categories' | 'tags' | 'backup' | 'currency' | 'theme'
 
 const TITLES: Record<SettingsPage, string> = {
   menu: 'Settings',
   categories: 'Categories',
+  tags: 'Tags',
   backup: 'Backup and restore',
   currency: 'Default currency',
   theme: 'Theme',
 }
 
 export function Settings({
-  refs, page, onPage, onClose, onEditCategory,
+  refs, page, onPage, onClose, onEditCategory, onEditTag,
 }: {
   refs: Refs
   page: SettingsPage
   onPage: (p: SettingsPage) => void
   onClose: () => void
   onEditCategory: (c: Category | null) => void
+  onEditTag: (t: Tag | null) => void
 }) {
   const codes = [...refs.currencyByCode.keys()].sort()
   const [mode, setChosenMode] = useState(getMode)
@@ -60,6 +62,7 @@ export function Settings({
         <ul className="list">
           <li><button className="rowbtn" onClick={() => onPage('currency')}><span>Default currency</span><span className="muted">{refs.defaultCurrency ?? 'Not set'}</span></button></li>
           <li><button className="rowbtn" onClick={() => onPage('categories')}><span>Categories</span><span className="muted">{refs.categories.length}</span></button></li>
+          <li><button className="rowbtn" onClick={() => onPage('tags')}><span>Tags</span><span className="muted">{refs.tags.length}</span></button></li>
           <li><button className="rowbtn" onClick={() => onPage('theme')}><span>Theme</span><span className="muted">{COLORS.find((c) => c.id === color)?.name}, {MODES.find((m) => m.id === mode)?.name.toLowerCase()}</span></button></li>
           <li><button className="rowbtn" onClick={() => onPage('backup')}><span>Backup and restore</span><span className="muted"><ChevronIcon direction="right" size={18} /></span></button></li>
         </ul>
@@ -95,6 +98,12 @@ export function Settings({
         <>
           <Categories refs={refs} onEdit={onEditCategory} />
           <button className="fab" aria-label="Add category" onClick={() => onEditCategory(null)}><PlusIcon /></button>
+        </>
+      )}
+      {page === 'tags' && (
+        <>
+          <Tags refs={refs} onEdit={onEditTag} />
+          <button className="fab" aria-label="Add tag" onClick={() => onEditTag(null)}><PlusIcon /></button>
         </>
       )}
       {page === 'backup' && <Backup />}

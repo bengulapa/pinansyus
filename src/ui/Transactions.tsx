@@ -27,7 +27,7 @@ export function Transactions({ refs, period, onPeriod, filter, onFilter, onEdit,
   if (!inRange) return null
   const filtering = isFiltering(filter)
   const matched = filtering
-    ? inRange.filter(matcher(filter, { category: (id) => refs.categoryById.get(id)?.title, account: (id) => refs.accountById.get(id)?.title }))
+    ? inRange.filter(matcher(filter, { category: (id) => refs.categoryById.get(id)?.title, account: (id) => refs.accountById.get(id)?.title, tag: (id) => refs.tagById.get(id)?.title }))
     : inRange
   const rows = matched.slice(0, limit)
   const changePeriod = (p: Period) => { setLimit(PAGE); onPeriod(p) }
@@ -96,6 +96,7 @@ export function Transactions({ refs, period, onPeriod, filter, onFilter, onEdit,
             isTransfer && from && to && from.currency_code !== to.currency_code
               ? refs.money(Math.round(t.amount * t.exchange_rate), to.currency_code)
               : null
+          const tags = t.tag_ids.map((id) => refs.tagById.get(id)?.title).filter(Boolean)
           return (
             <Fragment key={t.id}>
               {header}
@@ -108,6 +109,7 @@ export function Transactions({ refs, period, onPeriod, filter, onFilter, onEdit,
                       <>{from?.title ?? '?'} <TransferIcon /> {to?.title ?? '?'}</>
                     ) : [t.note ? (cat?.title ?? 'Uncategorized') : '', (from ?? to)?.title ?? ''].filter(Boolean).join(' · ')}
                   </span>
+                  {tags.length > 0 && <span className="meta">{tags.map((name) => `#${name}`).join(' ')}</span>}
                   {(pending || !t.include_in_reports) && (
                     <span className="badges">
                       {pending && <span className="badge">Pending</span>}

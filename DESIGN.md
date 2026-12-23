@@ -266,6 +266,7 @@ Sturdy and thumb-sized: solid borders, clear fills, generous targets.
 
 ### Cards / Containers
 - **Cards:** `surface`, 1px border, 14px radius, 16px padding, brand-colored title. A linked card makes its whole area tappable.
+- **Net worth:** opened by tapping a total on Accounts. One card per currency with a large total and plain Assets and Debts rows.
 - **Hero:** solid brand block holding the category donut, "Spent" label, total and currency chips.
 
 ### Inputs / Fields
