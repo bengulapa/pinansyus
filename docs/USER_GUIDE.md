@@ -48,7 +48,7 @@ Search matches notes, categories, tags and account names; every word must match.
 
 ## Accounts
 
-Lists balances and a total per currency. Tap a total to open **Net worth**, which shows assets, debts and the difference for each currency, with accounts listed under **Assets** and **Debts**.
+Lists balances and a total per currency, largest number first (without converting between currencies). Tap a total to open **Net worth**, which shows assets, debts and the difference for each currency, with accounts listed under **Assets** and **Debts**.
 
 An account counts as a debt when its balance is negative, or when it is marked **Debt account** in its settings. New and imported accounts with "Credit" or "CC" in the name are marked automatically until you change the box. Record what you owe as a negative balance: an expense on a credit card does this for you.
 

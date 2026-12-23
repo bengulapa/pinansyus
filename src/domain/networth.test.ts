@@ -23,10 +23,10 @@ describe('netWorth', () => {
       account('hidden', { include_in_totals: false }),
       account('usd', { currency_code: 'USD' }),
     ]
-    const balances = new Map([['cash', 1000], ['overdrawn', -200], ['card', 50], ['hidden', 9999], ['usd', 5]])
+    const balances = new Map([['cash', 1000], ['overdrawn', -200], ['card', 50], ['hidden', 9999], ['usd', 5000]])
     expect(netWorth(accounts, balances)).toEqual([
+      { currency: 'USD', assets: 5000, debts: 0, net: 5000 },
       { currency: 'PHP', assets: 1000, debts: 150, net: 850 },
-      { currency: 'USD', assets: 5, debts: 0, net: 5 },
     ])
   })
 })

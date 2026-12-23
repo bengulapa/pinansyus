@@ -13,7 +13,7 @@ export interface NetWorth {
   net: number
 }
 
-// One row per currency, since amounts in different currencies can't be added.
+// One row per currency, since amounts in different currencies can't be added. Largest figure first.
 export function netWorth(accounts: Account[], balances: Map<string, number>): NetWorth[] {
   const out = new Map<string, NetWorth>()
   for (const a of accounts) {
@@ -25,5 +25,5 @@ export function netWorth(accounts: Account[], balances: Map<string, number>): Ne
     else row.assets += balance
     row.net += balance
   }
-  return [...out.values()].sort((a, b) => a.currency.localeCompare(b.currency))
+  return [...out.values()].sort((a, b) => b.net - a.net)
 }
