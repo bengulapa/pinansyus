@@ -23,7 +23,7 @@ Import and export of Financius v9 JSON backups is the data lifecycle; the device
 - Balances are the sum of active, confirmed transactions; transfers can convert with an exchange rate.
 - Deletes are soft (`model_state` 2) with undo.
 - Unknown fields in imported data must survive export.
-- Tags UI and budgets are deferred.
+- Budgets are deferred.
 
 ## Brand Commitments
 Name: Pinansyus. The icon is a white ₱ in a mango, pink and turquoise ring on violet, and the default color theme (Ube) matches it; Green is an alternative. No voice commitments.

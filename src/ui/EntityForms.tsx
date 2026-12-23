@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { saveAccount, saveCategory } from '../db/entities'
-import { ModelState, TransactionType, type Account, type Category } from '../domain/schema'
+import { saveAccount, saveCategory, saveTag } from '../db/entities'
+import { ModelState, TransactionType, type Account, type Category, type Tag } from '../domain/schema'
 import type { Refs } from './refs'
 import { Sheet } from './Sheet'
 import { CATEGORY_COLORS, colorName, colorToCss } from '../domain/colors'
@@ -128,6 +128,59 @@ export function CategoryForm({
         <DeleteZone what="category" note="Its transactions stay in your history and keep its name." onDelete={() => { onDelete(initial); onClose() }} />
       )}
     </Sheet>
+  )
+}
+
+export function TagForm({
+  initial, onClose, onDelete,
+}: { initial: Tag | null; onClose: () => void; onDelete: (t: Tag) => void }) {
+  const [title, setTitle] = useState(initial?.title ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const saving = useRef(false)
+
+  async function save() {
+    if (saving.current) return
+    saving.current = true
+    try {
+      await saveTag(db, { id: initial?.id, title })
+      onClose()
+    } catch (e) {
+      saving.current = false
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  return (
+    <Sheet
+      onCancel={onClose}
+      title={initial ? 'Edit tag' : 'New tag'}
+      onClose={onClose}
+      footer={<Footer error={error} valid={!!title.trim()} onSave={() => void save()} />}
+    >
+      <label>Name<input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+      {initial && (
+        <DeleteZone what="tag" note="Its transactions stay in your history and keep its name." onDelete={() => { onDelete(initial); onClose() }} />
+      )}
+    </Sheet>
+  )
+}
+
+export function Tags({ refs, onEdit }: { refs: Refs; onEdit: (t: Tag) => void }) {
+  const counts = useLiveQuery(async () => {
+    const m = new Map<string, number>()
+    await db.transactions.each((t) => {
+      if (t.model_state !== ModelState.Active) return
+      for (const id of t.tag_ids) m.set(id, (m.get(id) ?? 0) + 1)
+    })
+    return m
+  }, []) ?? new Map<string, number>()
+  if (refs.tags.length === 0) return <p className="empty">No tags yet. Tap + to add one.</p>
+  return (
+    <ul className="list">
+      {refs.tags.map((t) => (
+        <li key={t.id}><button className="rowbtn" onClick={() => onEdit(t)}><span>{t.title}</span><span className="muted">{counts.get(t.id) ?? 0}</span></button></li>
+      ))}
+    </ul>
   )
 }
 

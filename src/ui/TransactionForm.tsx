@@ -4,6 +4,7 @@ import { db } from '../db/db'
 import { Sheet } from './Sheet'
 import { Keypad } from './Keypad'
 import { recentIds, saveTransaction, setDeleted, suggestNotes } from '../db/transactions'
+import { TagPicker } from './TagPicker'
 import { evaluate, hasOperator } from '../domain/calc'
 import { TransactionState, TransactionType, type Transaction } from '../domain/schema'
 import type { Refs } from './refs'
@@ -65,6 +66,7 @@ export function TransactionForm({
   const [toPick, setTo] = useState(initial?.account_to_id ?? '')
   const [category, setCategory] = useState(initial?.category_id ?? '')
   const [note, setNote] = useState(initial?.note ?? '')
+  const [tagIds, setTagIds] = useState(initial?.tag_ids ?? [])
   const [date, setDate] = useState(toLocalInput(initial?.date ?? Date.now()))
   const [pending, setPending] = useState(initial?.transaction_state === TransactionState.Pending)
   const [inReports, setInReports] = useState(initial?.include_in_reports ?? true)
@@ -122,6 +124,7 @@ export function TransactionForm({
         accountFromId: from || null,
         accountToId: to || null,
         categoryId: category || null,
+        tagIds,
         note,
         pending,
         includeInReports: inReports,
@@ -218,6 +221,8 @@ export function TransactionForm({
           {suggestions.map((s) => <button key={s} onClick={() => setNote(s)}>{s}</button>)}
         </div>
       )}
+
+      <TagPicker refs={refs} selected={tagIds} onChange={setTagIds} />
 
       <details className="moreopts" open={moreOpen}>
         <summary>More options</summary>

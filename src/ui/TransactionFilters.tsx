@@ -69,6 +69,15 @@ export function TransactionFilters({ refs, filter, onChange }: { refs: Refs; fil
               </label>
             )}
           </div>
+          {refs.tags.length > 0 && (
+            <label>
+              Tag
+              <select value={filter.tagId} onChange={(e) => set({ tagId: e.target.value })}>
+                <option value="">Any tag</option>
+                {refs.tags.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+            </label>
+          )}
           <div className="pair">
             <label>
               Minimum amount

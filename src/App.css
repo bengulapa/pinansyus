@@ -330,6 +330,9 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tagadd { display: flex; gap: 8px; align-items: flex-end; }
+.tagadd label { flex: 1; min-width: 0; }
+.tagadd button { min-height: var(--tap); }
 
 .error { color: var(--neg); font-size: 0.9rem; }
 .colors { border: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }

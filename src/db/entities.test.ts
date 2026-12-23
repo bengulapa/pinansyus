@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { PinansyusDB } from './db'
-import { saveAccount, saveCategory, setEntityDeleted } from './entities'
+import { saveAccount, saveCategory, saveTag, setEntityDeleted } from './entities'
 import { importBackup } from './service'
 import { TransactionType } from '../domain/schema'
 
@@ -26,6 +26,19 @@ describe('saveAccount', () => {
   it('rejects blank names and unknown currencies', async () => {
     await expect(saveAccount(db, { title: ' ', currencyCode: 'PHP', note: '', includeInTotals: true })).rejects.toThrow()
     await expect(saveAccount(db, { title: 'x', currencyCode: 'ZZZ', note: '', includeInTotals: true })).rejects.toThrow()
+  })
+})
+
+describe('saveTag', () => {
+  it('keeps names unique ignoring case and restores a deleted one', async () => {
+    const a = await saveTag(db, { title: ' Japan ' })
+    expect(a.title).toBe('Japan')
+    expect((await saveTag(db, { title: 'japan' })).id).toBe(a.id)
+    const b = await saveTag(db, { title: 'Work' })
+    await expect(saveTag(db, { id: b.id, title: 'JAPAN' })).rejects.toThrow()
+    await setEntityDeleted(db, 'tags', a.id, true)
+    const again = await saveTag(db, { title: 'Japan' })
+    expect(again).toMatchObject({ id: a.id, model_state: 1 })
   })
 })
 

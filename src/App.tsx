@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 import { db } from './db/db'
 import { setEntityDeleted } from './db/entities'
 import { setDeleted } from './db/transactions'
-import type { Account, Category, Transaction } from './domain/schema'
+import type { Account, Category, Tag, Transaction } from './domain/schema'
 import { Accounts } from './ui/Accounts'
 import { UpdatePrompt } from './ui/UpdatePrompt'
 import { ExportBanner } from './ui/Backup'
-import { AccountForm, CategoryForm } from './ui/EntityForms'
+import { AccountForm, CategoryForm, TagForm } from './ui/EntityForms'
 import { useBackLayer } from './ui/useBackLayer'
 import { Settings, type SettingsPage } from './ui/Settings'
 import { TransactionForm } from './ui/TransactionForm'
@@ -19,7 +19,7 @@ import { PlusIcon, SettingsIcon } from './ui/Icons'
 import './App.css'
 
 type Tab = 'overview' | 'transactions' | 'accounts'
-type EntityEdit = { kind: 'account'; item: Account | null } | { kind: 'category'; item: Category | null }
+type EntityEdit = { kind: 'account'; item: Account | null } | { kind: 'category'; item: Category | null } | { kind: 'tag'; item: Tag | null }
 interface Toast { text: string; undo?: () => void }
 
 export default function App() {
@@ -51,7 +51,7 @@ export default function App() {
 
   const sheetOpen = !!editing || !!entity
 
-  function deleteEntity(table: 'accounts' | 'categories', id: string, label: string) {
+  function deleteEntity(table: 'accounts' | 'categories' | 'tags', id: string, label: string) {
     void setEntityDeleted(db, table, id, true)
     setToast({ text: `Deleted ${label}.`, undo: () => void setEntityDeleted(db, table, id, false) })
   }
@@ -65,7 +65,7 @@ export default function App() {
           <button className="gear" aria-label="Settings" onClick={() => setSettings('menu')}><SettingsIcon /></button>
         </div>
         {settings && (
-          <Settings refs={refs} page={settings} onPage={setSettings} onClose={() => setSettings(null)} onEditCategory={(item) => setEntity({ kind: 'category', item })} />
+          <Settings refs={refs} page={settings} onPage={setSettings} onClose={() => setSettings(null)} onEditCategory={(item) => setEntity({ kind: 'category', item })} onEditTag={(item) => setEntity({ kind: 'tag', item })} />
         )}
         {!settings && (tab === 'overview' || tab === 'transactions') && <ExportBanner />}
         {!settings && tab === 'overview' && <Overview refs={refs} period={period} onPeriod={setPeriod} onOpenAccounts={() => setTab('accounts')} />}
@@ -120,6 +120,15 @@ export default function App() {
           defaultType={1}
           onClose={() => setEntity(null)}
           onDelete={(c) => deleteEntity('categories', c.id, c.title)}
+        />
+      )}
+
+      {entity?.kind === 'tag' && (
+        <TagForm
+          key={entity.item?.id ?? 'new'}
+          initial={entity.item}
+          onClose={() => setEntity(null)}
+          onDelete={(t) => deleteEntity('tags', t.id, t.title)}
         />
       )}
 
