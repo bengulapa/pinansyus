@@ -4,14 +4,21 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#131815" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf9fc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14121b" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Pinansyus" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Pinansyus</title>
+    <script>
+      // Set the theme before first paint to avoid a light flash; src/ui/theme.ts takes over once the app loads.
+      const mode = localStorage.getItem('theme')
+      document.documentElement.dataset.theme =
+        mode === 'light' || mode === 'dark' ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      document.documentElement.dataset.color = localStorage.getItem('color') || 'ube'
+    </script>
   </head>
   <body>
     <div id="root"></div>

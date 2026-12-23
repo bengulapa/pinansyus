@@ -5,7 +5,7 @@ const key = (title: string, type: number) => `${type}:${title.trim().toLowerCase
 
 // Adds Financius's stock currencies and categories that are missing, matching by currency code and
 // category title and type. Existing and soft-deleted records are never touched, so deleted
-// defaults stay deleted. Its sample accounts are USD placeholders and tags are unsupported, so both are skipped.
+// defaults stay deleted. Its sample accounts are USD placeholders and tags have no UI yet, so both are skipped.
 export async function mergeSeedDefaults(
   db: PinansyusDB,
   seedJson: string,

@@ -2,7 +2,7 @@ import { mostUsedCurrency, parseBackup, serializeBackup, type ImportReport } fro
 import type { Backup } from '../domain/schema'
 import type { PinansyusDB } from './db'
 
-async function snapshotJson(db: PinansyusDB): Promise<string> {
+export async function snapshotJson(db: PinansyusDB): Promise<string> {
   const [currencies, categories, tags, accounts, transactions] = await Promise.all([
     db.currencies.toArray(),
     db.categories.toArray(),
@@ -14,10 +14,8 @@ async function snapshotJson(db: PinansyusDB): Promise<string> {
   return serializeBackup(backup)
 }
 
-export async function exportBackup(db: PinansyusDB): Promise<string> {
-  const json = await snapshotJson(db)
+export async function markExported(db: PinansyusDB): Promise<void> {
   await db.meta.put({ key: 'lastExportedAt', value: Date.now() })
-  return json
 }
 
 // Replace-all import. Snapshot is the pre-import export, returned so the caller can offer it for download.

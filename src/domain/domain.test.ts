@@ -14,7 +14,6 @@ describe('import/export', () => {
       ['PHP', '₱'],
     ])
     expect(report.droppedCurrencies).toHaveLength(2)
-    expect(report.droppedTags).toBe(1)
   })
 
   it('keeps soft-deleted rows, ids and unknown fields on round trip', () => {
@@ -24,6 +23,7 @@ describe('import/export', () => {
     expect(out.transactions.find((t: { id: string }) => t.id === 't5').model_state).toBe(2)
     expect(out.accounts[0].future_field).toBe('kept')
     expect(out.categories).toHaveLength(3)
+    expect(out.tags).toEqual(JSON.parse(fixture).tags)
   })
 
   it('rejects other versions', () => {

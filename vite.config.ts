@@ -8,12 +8,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      // Offline: the ₱ sign lives in the latin-ext font file, so cache both latin files.
+      workbox: { globPatterns: ['**/*.{js,css,html}', '**/*-latin-*.woff2'] },
       manifest: {
         name: 'Pinansyus',
         short_name: 'Pinansyus',
         description: 'Local-first personal expense tracker',
-        theme_color: '#faf8f4',
-        background_color: '#faf8f4',
+        theme_color: '#faf9fc',
+        background_color: '#faf9fc',
         display: 'standalone',
         start_url: '/',
         scope: '/',

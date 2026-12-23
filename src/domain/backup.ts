@@ -2,7 +2,6 @@ import { backupSchema, ModelState, type Backup, type Currency } from './schema'
 
 export interface ImportReport {
   droppedCurrencies: { code: string; symbol: string }[]
-  droppedTags: number
 }
 
 const PREFERRED_SYMBOL: Record<string, string> = { JPY: '¥' }
@@ -24,8 +23,8 @@ export function parseBackup(json: string): { backup: Backup; report: ImportRepor
     }
   }
   return {
-    backup: { ...backup, currencies: kept, tags: [] },
-    report: { droppedCurrencies: dropped, droppedTags: backup.tags.length },
+    backup: { ...backup, currencies: kept },
+    report: { droppedCurrencies: dropped },
   }
 }
 

@@ -1,17 +1,20 @@
+import { useState } from 'react'
 import { db } from '../db/db'
 import type { Refs } from './refs'
 import { Backup } from './Backup'
 import { Categories } from './EntityForms'
 import type { Category } from '../domain/schema'
 import { CheckIcon, ChevronIcon, PlusIcon } from './Icons'
+import { COLORS, getColor, getMode, MODES, setColor, setMode, type ColorId, type ModeId } from './theme'
 
-export type SettingsPage = 'menu' | 'categories' | 'backup' | 'currency'
+export type SettingsPage = 'menu' | 'categories' | 'backup' | 'currency' | 'theme'
 
 const TITLES: Record<SettingsPage, string> = {
   menu: 'Settings',
   categories: 'Categories',
   backup: 'Backup and restore',
   currency: 'Default currency',
+  theme: 'Theme',
 }
 
 export function Settings({
@@ -24,6 +27,29 @@ export function Settings({
   onEditCategory: (c: Category | null) => void
 }) {
   const codes = [...refs.currencyByCode.keys()].sort()
+  const [mode, setChosenMode] = useState(getMode)
+  const [color, setChosenColor] = useState(getColor)
+  const chooseMode = (id: ModeId) => {
+    setMode(id)
+    setChosenMode(id)
+  }
+  const chooseColor = (id: ColorId) => {
+    setColor(id)
+    setChosenColor(id)
+  }
+  const themeOption = (name: string, chosen: boolean, choose: () => void, previews: { mode: string; color: ColorId }[]) => (
+    <li key={name}>
+      <button className="rowbtn" aria-pressed={chosen} onClick={choose}>
+        <span className="themename">
+          <span className="themeswatch" aria-hidden="true">
+            {previews.map((p) => <span key={p.mode} data-theme={p.mode} data-color={p.color} />)}
+          </span>
+          {name}
+        </span>
+        <span>{chosen && <CheckIcon />}</span>
+      </button>
+    </li>
+  )
   return (
     <>
       <div className="settingshead">
@@ -34,8 +60,21 @@ export function Settings({
         <ul className="list">
           <li><button className="rowbtn" onClick={() => onPage('currency')}><span>Default currency</span><span className="muted">{refs.defaultCurrency ?? 'Not set'}</span></button></li>
           <li><button className="rowbtn" onClick={() => onPage('categories')}><span>Categories</span><span className="muted">{refs.categories.length}</span></button></li>
+          <li><button className="rowbtn" onClick={() => onPage('theme')}><span>Theme</span><span className="muted">{COLORS.find((c) => c.id === color)?.name}, {MODES.find((m) => m.id === mode)?.name.toLowerCase()}</span></button></li>
           <li><button className="rowbtn" onClick={() => onPage('backup')}><span>Backup and restore</span><span className="muted"><ChevronIcon direction="right" size={18} /></span></button></li>
         </ul>
+      )}
+      {page === 'theme' && (
+        <>
+          <h3 className="themegroup">Color</h3>
+          <ul className="list">
+            {COLORS.map((c) => themeOption(c.name, color === c.id, () => chooseColor(c.id), [{ mode: 'light', color: c.id }, { mode: 'dark', color: c.id }]))}
+          </ul>
+          <h3 className="themegroup">Appearance</h3>
+          <ul className="list">
+            {MODES.map((m) => themeOption(m.name, mode === m.id, () => chooseMode(m.id), (m.id === 'system' ? ['light', 'dark'] : [m.id]).map((id) => ({ mode: id, color }))))}
+          </ul>
+        </>
       )}
       {page === 'currency' && (
         <>

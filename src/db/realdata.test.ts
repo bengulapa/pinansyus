@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { existsSync, readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { PinansyusDB } from './db'
-import { exportBackup, importBackup } from './service'
+import { importBackup, snapshotJson } from './service'
 import { computeBalances } from '../domain/balances'
 import { mostUsedCurrency, parseBackup } from '../domain/backup'
 import { summarize } from '../domain/summary'
@@ -66,7 +66,7 @@ describe.each(sources)('%s data', (_name, json) => {
   })
 
   it('keeps every row through import and export', async () => {
-    const out = JSON.parse(await exportBackup(db))
+    const out = JSON.parse(await snapshotJson(db))
     expect(out.transactions).toHaveLength(backup.transactions.length)
     expect(out.accounts).toHaveLength(backup.accounts.length)
   })
@@ -110,9 +110,9 @@ describe.each(sources)('%s data', (_name, json) => {
   })
 
   it('importing twice gives the same result', async () => {
-    const before = JSON.parse(await exportBackup(db))
+    const before = JSON.parse(await snapshotJson(db))
     await importBackup(db, json)
-    const after = JSON.parse(await exportBackup(db))
+    const after = JSON.parse(await snapshotJson(db))
     expect(after.transactions).toEqual(before.transactions)
     expect(after.currencies).toEqual(before.currencies)
   })

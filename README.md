@@ -21,7 +21,9 @@ npm test
 1. Cloudflare dashboard → Workers & Pages → Create application → import `bengulapa/pinansyus` from GitHub.
 2. Project name `pinansyus`, build command `npm run build`, deploy command `npx wrangler deploy`, production branch `main`.
 3. Open the resulting `*.workers.dev` URL on your phone (Safari on iPhone, Chrome on Android) and use Add to Home Screen / Install app.
-4. In the installed app, import your backup from Settings → Backup and restore. Data stays on that device, so export regularly.
+4. In the installed app, import your backup from Settings → Backup and restore. Data stays on that device, so export regularly. On a phone, **Share backup** sends it to apps such as Drive or Files as a `.txt` file containing the same JSON, which you can import again as it is.
+
+Settings → Theme chooses a color (Ube or Green) and light, dark or the phone's setting. The choice stays on that device and isn't part of a backup.
 
 `wrangler.jsonc` serves `dist` with the single-page-app fallback, and `public/_headers` sets caching.
 

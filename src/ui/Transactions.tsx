@@ -1,8 +1,10 @@
 import { Fragment, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { periodRange, type Period } from '../domain/period'
+import { NO_FILTER, isFiltering, matcher, type TxFilter } from '../domain/filter'
+import { periodLabel, periodRange, type Period } from '../domain/period'
 import { PeriodBar } from './PeriodBar'
+import { TransactionFilters } from './TransactionFilters'
 import { ModelState, TransactionState, TransactionType, type Transaction } from '../domain/schema'
 import type { Refs } from './refs'
 import { TransferIcon } from './TransferIcon'
@@ -13,18 +15,48 @@ function dayLabel(ms: number) {
   return new Date(ms).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-export function Transactions({ refs, period, onPeriod, onEdit, onSetup, onImport }: { refs: Refs; period: Period; onPeriod: (p: Period) => void; onEdit: (t: Transaction) => void; onSetup: () => void; onImport: () => void }) {
+export function Transactions({ refs, period, onPeriod, filter, onFilter, onEdit, onSetup, onImport }: { refs: Refs; period: Period; onPeriod: (p: Period) => void; filter: TxFilter; onFilter: (f: TxFilter) => void; onEdit: (t: Transaction) => void; onSetup: () => void; onImport: () => void }) {
   const [limit, setLimit] = useState(PAGE)
   const [start, end] = periodRange(period)
-  const inRange = () => db.transactions.where('date').between(Number.isFinite(start) ? start : -8.64e15, Number.isFinite(end) ? end : 8.64e15, true, false).and((t) => t.model_state === ModelState.Active)
-  const total = useLiveQuery(() => inRange().count(), [start, end])
-  const rows = useLiveQuery(() => inRange().reverse().limit(limit).toArray(), [start, end, limit])
+  const inRange = useLiveQuery(
+    () => db.transactions.where('date').between(Number.isFinite(start) ? start : -8.64e15, Number.isFinite(end) ? end : 8.64e15, true, false).and((t) => t.model_state === ModelState.Active).reverse().toArray(),
+    [start, end],
+  )
   const everything = useLiveQuery(() => db.transactions.count(), [])
 
-  if (!rows) return null
-  const bar = <PeriodBar period={period} onChange={(p) => { setLimit(PAGE); onPeriod(p) }} />
-  if (rows.length === 0 && (everything ?? 0) > 0) return <>{bar}<p className="empty">No transactions in this period.</p></>
-  if (rows.length === 0) {
+  if (!inRange) return null
+  const filtering = isFiltering(filter)
+  const matched = filtering
+    ? inRange.filter(matcher(filter, { category: (id) => refs.categoryById.get(id)?.title, account: (id) => refs.accountById.get(id)?.title }))
+    : inRange
+  const rows = matched.slice(0, limit)
+  const changePeriod = (p: Period) => { setLimit(PAGE); onPeriod(p) }
+  const changeFilter = (f: TxFilter) => { setLimit(PAGE); onFilter(f) }
+  const bar = (
+    <>
+      <PeriodBar period={period} onChange={changePeriod} />
+      <TransactionFilters refs={refs} filter={filter} onChange={changeFilter} />
+      <div role="status">
+        {filtering && matched.length > 0 && (
+          <p className="matches">
+            {matched.length} {matched.length === 1 ? 'match' : 'matches'}
+            <button onClick={() => changeFilter(NO_FILTER)}>Clear</button>
+          </p>
+        )}
+        {filtering && matched.length === 0 && (
+          <div className="empty">
+            <p>Nothing matches in {period.unit === 'all' ? 'any period' : periodLabel(period)}.</p>
+            <div className="row center">
+              {period.unit !== 'all' && <button className="primary" onClick={() => changePeriod({ unit: 'all', anchor: period.anchor })}>Search all time</button>}
+              <button onClick={() => changeFilter(NO_FILTER)}>Clear search and filters</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  )
+  // One return shape while there is data, so the search field keeps focus as results come and go.
+  if (rows.length === 0 && (everything ?? 0) === 0) {
     return refs.accounts.length === 0 ? (
       <div className="empty">
         <p>Add an account first, then you can record transactions.</p>
@@ -47,6 +79,7 @@ export function Transactions({ refs, period, onPeriod, onEdit, onSetup, onImport
   return (
     <>
       {bar}
+      {!filtering && rows.length === 0 && <p className="empty">No transactions in this period.</p>}
       <ul className="list tx">
         {rows.map((t) => {
           const day = dayLabel(t.date)
@@ -92,7 +125,7 @@ export function Transactions({ refs, period, onPeriod, onEdit, onSetup, onImport
           )
         })}
       </ul>
-      {(total ?? 0) > rows.length && <button onClick={() => setLimit(limit + PAGE)}>Load more</button>}
+      {matched.length > rows.length && <button onClick={() => setLimit(limit + PAGE)}>Load more</button>}
     </>
   )
 }

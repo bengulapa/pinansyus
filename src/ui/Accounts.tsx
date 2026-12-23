@@ -1,10 +1,10 @@
 import type { Account } from '../domain/schema'
-import { useBalances, type Refs } from './refs'
+import { sortAccounts, useBalances, type Refs } from './refs'
 
 export function Accounts({ refs, onEdit, onAdd, onImport }: { refs: Refs; onEdit: (a: Account) => void; onAdd: () => void; onImport: () => void }) {
   const balances = useBalances()
   if (!balances) return null
-  const sorted = [...refs.accounts].sort((a, b) => a.title.localeCompare(b.title))
+  const sorted = sortAccounts(refs.accounts)
 
   if (sorted.length === 0) {
     return (
@@ -38,7 +38,7 @@ export function Accounts({ refs, onEdit, onAdd, onImport }: { refs: Refs; onEdit
           const balance = balances.get(a.id) ?? 0
           return (
             <li key={a.id}>
-              <button className="rowbtn" onClick={() => onEdit(a)}>
+              <button className={`rowbtn ${a.include_in_totals ? '' : 'excluded'}`} onClick={() => onEdit(a)}>
                 <span>
                   {a.title}
                   {!a.include_in_totals && <span className="badge hidden">Not in totals</span>}

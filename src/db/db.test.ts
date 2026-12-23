@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { PinansyusDB } from './db'
-import { exportBackup, importBackup } from './service'
+import { importBackup, snapshotJson } from './service'
 
 const fixture = readFileSync('fixtures/synthetic-v9.json', 'utf8')
 let db: PinansyusDB
@@ -15,11 +15,10 @@ describe('db service', () => {
   it('imports then exports without losing rows or unknown fields', async () => {
     const { snapshot } = await importBackup(db, fixture)
     expect(snapshot).toBeNull()
-    const out = JSON.parse(await exportBackup(db))
+    const out = JSON.parse(await snapshotJson(db))
     expect(out.transactions).toHaveLength(5)
     expect(out.currencies).toHaveLength(2)
     expect(out.accounts.find((a: { id: string }) => a.id === 'acc-cash').future_field).toBe('kept')
-    expect(await db.meta.get('lastExportedAt')).toBeTruthy()
   })
 
   it('snapshots existing data before replacing', async () => {
