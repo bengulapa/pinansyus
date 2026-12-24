@@ -481,3 +481,6 @@ button:disabled { background: var(--brand-soft); color: var(--muted); border-col
 .progress span { display: block; width: 40%; height: 100%; background: var(--brand); border-radius: 3px; animation: slide 1s ease-in-out infinite; }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) { .progress span { animation: none; width: 100%; } }
+
+.status textarea { font: inherit; font-size: 0.85rem; color: var(--ink); width: 100%; padding: 10px 12px; margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg, var(--surface)); word-break: break-all; resize: none; }
+.status h3 { margin-bottom: 4px; }

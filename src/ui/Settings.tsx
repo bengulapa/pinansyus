@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { db } from '../db/db'
 import type { Refs } from './refs'
 import { Backup } from './Backup'
+import { SyncDevices } from './SyncDevices'
 import { Categories, Tags } from './EntityForms'
 import type { Category, Tag } from '../domain/schema'
 import { CheckIcon, ChevronIcon, PlusIcon } from './Icons'
@@ -106,7 +107,12 @@ export function Settings({
           <button className="fab" aria-label="Add tag" onClick={() => onEditTag(null)}><PlusIcon /></button>
         </>
       )}
-      {page === 'backup' && <Backup />}
+      {page === 'backup' && (
+        <>
+          <Backup />
+          <SyncDevices />
+        </>
+      )}
     </>
   )
 }

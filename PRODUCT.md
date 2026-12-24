@@ -16,7 +16,7 @@ View, add to and update the owner's Financius v9 backup data in a modern, phone-
 Local-first and private: all data lives in the browser's IndexedDB, with no accounts, no automatic sync, no analytics and no network calls. The repository is public, but real data is never committed.
 
 ## Operating Context
-Import and export of Financius v9 JSON backups is the data lifecycle; the device is the single source of truth and the owner exports manually and can merge a backup from a second device. Installed as a PWA from Cloudflare. Currencies in use include PHP and JPY.
+Import and export of Financius v9 JSON backups is the data lifecycle; the device is the single source of truth and the owner exports manually and can merge a backup from a second device, by file or by direct phone-to-phone sync over the local network (no server). Installed as a PWA from Cloudflare. Currencies in use include PHP and JPY.
 
 ## Capabilities and Constraints
 - Amounts are integers scaled by 100 for every currency; `decimal_count` affects display only.

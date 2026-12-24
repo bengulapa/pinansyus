@@ -75,6 +75,15 @@ A transaction has one category but can have several tags, so tags suit things th
 
 Export on one phone, share the file to the other (AirDrop, Nearby Share, Drive, messaging) and choose **Merge backup**. Do the same in the other direction to finish. Merging is safe to repeat. If both phones edited the same record, the later edit wins, so merge often. Records edited before this feature existed have no edit time and lose to any newer edit.
 
+**Sync with another phone** (below the backup buttons) does both directions at once, directly between the phones with no server:
+
+1. Put both phones on the same Wi-Fi and open **Settings → Backup and restore** on each.
+2. Phone 1: **Start on this phone**, then copy or share the code to phone 2 (any chat app works).
+3. Phone 2: **I have a code from the other phone**, paste it, **Continue**, then send the reply code back to phone 1.
+4. Phone 1: paste the reply code and tap **Connect and sync**. Keep both screens open until both say **Synced.**
+
+Codes are single-use and only work while phone 1 stays on its screen. It needs the phones to reach each other on the local network, so guest Wi-Fi or "client isolation" routers can block it; use merge-by-file then.
+
 A reminder appears when you have never exported or the last export is 7 or more days old. Uninstalling the app or clearing browser data deletes your records, so export regularly.
 
 ## Theme

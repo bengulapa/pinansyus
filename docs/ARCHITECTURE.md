@@ -71,8 +71,9 @@ flowchart TD
 
 | Layer | Contents | Rule |
 |---|---|---|
-| `src/domain` | Zod schema, balances, summaries, periods, filtering, money, calculator, colors | Pure functions with no database or React code. |
-| `src/db` | Database definition, record writes, import/export, seeding | Functions take the database instance as their first argument, so tests pass a fresh one. |
+| `src/domain` | Zod schema, balances, summaries, periods, filtering, money, calculator, colors, pairing codes | Pure functions with no database or React code. |
+| `src/db` | Database definition, record writes, import/export, merge, seeding | Functions take the database instance as their first argument, so tests pass a fresh one. |
+| `src/sync` | Direct phone-to-phone sync over a WebRTC data channel | No server and no STUN/TURN: pairing codes are copied between phones by hand and the phones connect over the local network. Each side sends its backup in chunks and merges the other's with `mergeBackup`. |
 | `src/ui` | Screens, forms, sheets, charts, themes | Reads with `useLiveQuery`; records are saved through `src/db`. |
 
 ## Data model
