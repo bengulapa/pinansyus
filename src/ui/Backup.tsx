@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { importBackup, markExported, snapshotJson } from '../db/service'
+import { importBackup, markExported, mergeBackup, snapshotJson } from '../db/service'
 import { mergeSeedDefaults } from '../db/seed'
 import seedJson from '../assets/seed.json?raw'
 import type { ImportReport } from '../domain/backup'
@@ -70,6 +70,7 @@ const FRIENDLY = 'That file is not a Financius v9 backup, so nothing was changed
 
 export function Backup() {
   const fileRef = useRef<HTMLInputElement>(null)
+  const mergeRef = useRef<HTMLInputElement>(null)
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null)
   const [importing, setImporting] = useState(false)
   const [report, setReport] = useState<ImportReport | null>(null)
@@ -112,6 +113,22 @@ export function Backup() {
     }
   }
 
+  async function onMerge(file: File) {
+    setImporting(true)
+    setMessage(null)
+    try {
+      const { added, updated } = await mergeBackup(db, await file.text())
+      await mergeSeedDefaults(db, seedJson)
+      const text = `Merged: ${plural(added, 'new record')}, ${plural(updated, 'updated record')}.`
+      setMessage({ text, ok: true })
+      notify(text)
+    } catch {
+      setMessage({ text: FRIENDLY, ok: false })
+    } finally {
+      setImporting(false)
+    }
+  }
+
   return (
     <>
       <section className="status">
@@ -127,6 +144,18 @@ export function Backup() {
         </button>
         {share && <button onClick={() => void onExport(false)} disabled={!hasData || importing}>Save to Downloads</button>}
         <button onClick={() => fileRef.current?.click()} disabled={importing} aria-busy={importing}>{importing ? 'Importing…' : 'Import backup'}</button>
+        <button onClick={() => mergeRef.current?.click()} disabled={importing || !hasData}>Merge backup from another device</button>
+        <input
+          ref={mergeRef}
+          type="file"
+          accept="application/json,.json,text/plain,.txt"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) void onMerge(f)
+          }}
+        />
         {importing && <div className="progress" role="progressbar" aria-label="Importing backup"><span /></div>}
         <input
           ref={fileRef}

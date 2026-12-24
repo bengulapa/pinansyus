@@ -13,10 +13,10 @@ A single person (the owner) tracking personal money. Primary device is a Redmi N
 View, add to and update the owner's Financius v9 backup data in a modern, phone-first app. Success means every existing record can be browsed and corrected, new ones are quick to enter, and export returns the data losslessly. Transactions can be searched and filtered, and months compared.
 
 ## Positioning
-Local-first and private: all data lives in the browser's IndexedDB, with no accounts, no sync, no analytics and no network calls. The repository is public, but real data is never committed.
+Local-first and private: all data lives in the browser's IndexedDB, with no accounts, no automatic sync, no analytics and no network calls. The repository is public, but real data is never committed.
 
 ## Operating Context
-Import and export of Financius v9 JSON backups is the data lifecycle; the device is the single source of truth and the owner exports manually. Installed as a PWA from Cloudflare. Currencies in use include PHP and JPY.
+Import and export of Financius v9 JSON backups is the data lifecycle; the device is the single source of truth and the owner exports manually and can merge a backup from a second device. Installed as a PWA from Cloudflare. Currencies in use include PHP and JPY.
 
 ## Capabilities and Constraints
 - Amounts are integers scaled by 100 for every currency; `decimal_count` affects display only.

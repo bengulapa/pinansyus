@@ -54,6 +54,16 @@ An expense uses `account_from_id`, income uses `account_to_id`, and a transfer u
 4. The default currency is set to the one used by the most transactions.
 5. Stock currencies and categories that are missing are added.
 
+## Merge
+
+Settings has a non-destructive merge for keeping two devices in step. It validates the file like an import, then for each table:
+
+- a record whose `id` is not on this device is added,
+- a record present on both is replaced only if the file's `updated_at` is greater (missing counts as 0; ties keep the local one),
+- a currency whose `code` already exists under another `id` is skipped.
+
+Nothing is removed, since deletes travel as soft-deleted records. Edits in the app set `updated_at` (epoch ms) on every record they touch. It is an unknown field to Financius and survives there.
+
 ## Round-trip guarantees
 
 Records are preserved, including soft-deleted rows and fields the app doesn't know about inside a record. An exported file can still differ from the imported one:

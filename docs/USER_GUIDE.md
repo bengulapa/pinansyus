@@ -1,6 +1,6 @@
 # User guide
 
-Pinansyus keeps your expenses on your own device. There is no sign-up and no sync, so **your backup file is the only copy outside the device**.
+Pinansyus keeps your expenses on your own device. There is no sign-up and no automatic sync (you can merge backups between devices), so **your backup file is the only copy outside the device**.
 
 ## Install
 
@@ -69,6 +69,11 @@ A transaction has one category but can have several tags, so tags suit things th
 - **Share backup** (phones) sends a `.txt` file to apps such as Drive or Files. It contains JSON and can be imported as it is.
 - **Export backup** or **Save to Downloads** saves a `.json` file.
 - **Import backup** replaces **all** current data. You're asked to confirm, and a snapshot of the old data is downloaded.
+- **Merge backup from another device** combines a backup with this device's data instead of replacing it. Records are matched by id and the most recently edited copy wins; deletes carry across. Nothing is removed.
+
+### Using two phones
+
+Export on one phone, share the file to the other (AirDrop, Nearby Share, Drive, messaging) and choose **Merge backup**. Do the same in the other direction to finish. Merging is safe to repeat. If both phones edited the same record, the later edit wins, so merge often. Records edited before this feature existed have no edit time and lose to any newer edit.
 
 A reminder appears when you have never exported or the last export is 7 or more days old. Uninstalling the app or clearing browser data deletes your records, so export regularly.
 

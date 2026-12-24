@@ -9,6 +9,8 @@ const base = {
   id: z.string(),
   model_state: z.number(),
   sync_state: z.number().optional(),
+  // Pinansyus only: epoch ms of the last edit, used to merge backups. Absent counts as oldest.
+  updated_at: z.number().optional(),
 }
 
 export const currencySchema = z

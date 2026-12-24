@@ -24,6 +24,7 @@ export async function saveAccount(db: PinansyusDB, i: AccountInput): Promise<Acc
     id: existing?.id ?? crypto.randomUUID(),
     model_state: ModelState.Active,
     sync_state: 1,
+    updated_at: Date.now(),
     // Currency is fixed once created: changing it would silently re-denominate history.
     currency_code: existing?.currency_code ?? i.currencyCode,
     title,
@@ -59,6 +60,7 @@ export async function saveCategory(db: PinansyusDB, i: CategoryInput): Promise<C
     id: existing?.id ?? crypto.randomUUID(),
     model_state: ModelState.Active,
     sync_state: 1,
+    updated_at: Date.now(),
     title,
     color: i.color,
     transaction_type: existing?.transaction_type ?? i.type,
@@ -92,6 +94,7 @@ export async function saveTag(db: PinansyusDB, i: TagInput): Promise<Tag> {
     id: reuse?.id ?? crypto.randomUUID(),
     model_state: ModelState.Active,
     sync_state: 1,
+    updated_at: Date.now(),
     title,
   }
   await db.tags.put(tag)
@@ -107,5 +110,6 @@ export async function setEntityDeleted(
   await db[table].update(id, {
     model_state: deleted ? ModelState.Deleted : ModelState.Active,
     sync_state: 1,
+    updated_at: Date.now(),
   })
 }

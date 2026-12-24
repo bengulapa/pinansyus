@@ -45,6 +45,7 @@ export async function saveTransaction(db: PinansyusDB, i: TransactionInput): Pro
     ...existing,
     id: existing?.id ?? crypto.randomUUID(),
     model_state: ModelState.Active,
+    updated_at: Date.now(),
     transaction_type: i.type,
     amount: i.amount,
     date: i.date,
@@ -64,6 +65,7 @@ export async function saveTransaction(db: PinansyusDB, i: TransactionInput): Pro
 export async function setDeleted(db: PinansyusDB, id: string, deleted: boolean): Promise<void> {
   await db.transactions.update(id, {
     model_state: deleted ? ModelState.Deleted : ModelState.Active,
+    updated_at: Date.now(),
   })
 }
 
